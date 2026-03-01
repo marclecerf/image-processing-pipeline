@@ -37,7 +37,9 @@ from pipeline.acquisition.config import CameraJobConfig, JobConfig
 from pipeline.acquisition.manager import AcquisitionManager
 
 
-def build_job(num_cameras: int, num_frames: int, rate_fps: float) -> dict[str, JobConfig]:
+def build_job(
+    num_cameras: int, num_frames: int, rate_fps: float
+) -> dict[str, JobConfig]:
     """Return a single-job config with *num_cameras* cameras."""
     cameras = {
         f"cam{i}": CameraJobConfig(
@@ -57,10 +59,11 @@ def run_benchmark(
     num_frames: int,
     rate_fps: float,
     data_dir: Path,
+    queue_size: int | None = None,
 ) -> tuple[int, float]:
     """Run the throughput benchmark and return (total_frames_written, elapsed_seconds)."""
     num_writers = min(32, max(8, num_cameras))
-    queue_size = num_cameras * num_frames + 500
+    queue_size = queue_size or num_cameras * num_frames + 500
 
     jobs = build_job(num_cameras, num_frames, rate_fps)
     manager = AcquisitionManager(
@@ -81,10 +84,41 @@ def run_benchmark(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Throughput sweep over camera counts")
-    parser.add_argument("--start", type=int, default=1, metavar="N", help="First camera count (default 1)")
-    parser.add_argument("--end", type=int, default=100, metavar="N", help="Last camera count (default 100)")
-    parser.add_argument("--frames", type=int, default=50, metavar="N", help="Frames per camera (default 50)")
-    parser.add_argument("--fps", type=float, default=10.0, metavar="N", help="Capture rate fps (default 10)")
+    parser.add_argument(
+        "--start",
+        type=int,
+        default=1,
+        metavar="N",
+        help="First camera count (default 1)",
+    )
+    parser.add_argument(
+        "--end",
+        type=int,
+        default=100,
+        metavar="N",
+        help="Last camera count (default 100)",
+    )
+    parser.add_argument(
+        "--frames",
+        type=int,
+        default=50,
+        metavar="N",
+        help="Frames per camera (default 50)",
+    )
+    parser.add_argument(
+        "--queue-size",
+        type=int,
+        default=200,
+        metavar="N",
+        help="Frames per camera (default 50)",
+    )
+    parser.add_argument(
+        "--fps",
+        type=float,
+        default=10.0,
+        metavar="N",
+        help="Capture rate fps (default 10)",
+    )
     parser.add_argument(
         "--output",
         type=Path,
@@ -103,27 +137,43 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
 
     total_runs = args.end - args.start + 1
-    print(f"Performance sweep: {args.start}–{args.end} cameras, {args.frames} frames each at {args.fps} fps")
+    print(
+        f"Performance sweep: {args.start}–{args.end} cameras, {args.frames} frames each at {args.fps} fps"
+    )
     print(f"Results → {output}\n")
 
     with output.open("a", newline="") as csvfile:
         writer = csv.writer(csvfile)
         if write_header:
-            writer.writerow(["Number of Cameras", "Total Frames Written", "Total Write Time (s)"])
+            writer.writerow(
+                [
+                    "Number of Cameras",
+                    "Total Frames Written",
+                    "Queue Size",
+                    "Total Write Time (s)",
+                ]
+            )
 
         for idx, num_cameras in enumerate(range(args.start, args.end + 1), start=1):
             data_dir = Path(tempfile.mkdtemp(prefix=f"perf_{num_cameras}cam_"))
             try:
-                print(f"[{idx:3d}/{total_runs}] {num_cameras:3d} cameras ... ", end="", flush=True)
+                print(
+                    f"[{idx:3d}/{total_runs}] {num_cameras:3d} cameras ... ",
+                    end="",
+                    flush=True,
+                )
                 total_frames, elapsed = run_benchmark(
                     num_cameras=num_cameras,
                     num_frames=args.frames,
                     rate_fps=args.fps,
+                    queue_size=args.queue_size,
                     data_dir=data_dir,
                 )
                 fps = total_frames / elapsed if elapsed > 0 else 0
                 print(f"{total_frames:6d} frames in {elapsed:6.2f}s ({fps:.1f} fps)")
-                writer.writerow([num_cameras, total_frames, f"{elapsed:.4f}"])
+                writer.writerow(
+                    [num_cameras, total_frames, args.queue_size, f"{elapsed:.4f}"]
+                )
                 csvfile.flush()
             finally:
                 shutil.rmtree(data_dir, ignore_errors=True)
