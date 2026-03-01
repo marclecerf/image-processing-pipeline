@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="650"
+     font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+
+  <defs>
+    <!-- generic dark arrowhead -->
+    <marker id="ah" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#64748b"/>
+    </marker>
+    <!-- orange arrowhead (job worker) -->
+    <marker id="ah-o" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#f97316"/>
+    </marker>
+    <!-- green arrowhead (camera → queue) -->
+    <marker id="ah-g" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#16a34a"/>
+    </marker>
+    <!-- purple arrowhead (writers → storage) -->
+    <marker id="ah-p" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#9333ea"/>
+    </marker>
+  </defs>
+
+  <!-- ════════════════════════════════════════════
+       CANVAS BACKGROUND
+       ════════════════════════════════════════════ -->
+  <rect width="860" height="650" fill="#f8fafc" rx="10"/>
+
+  <!-- ════════════════════════════════════════════
+       TITLE
+       ════════════════════════════════════════════ -->
+  <text x="430" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">
+    demo.py --section throughput — Process Architecture
+  </text>
+
+  <!-- ════════════════════════════════════════════
+       ROW 1 · SETUP   y=38–106
+       ════════════════════════════════════════════ -->
+  <rect x="18" y="38" width="824" height="68" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="28" y="53" font-size="8.5" font-weight="700" fill="#3b82f6" letter-spacing="1">SETUP</text>
+
+  <!-- sub-box 1: YAML -->
+  <rect x="28"  y="57" width="238" height="42" rx="4" fill="#fff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="147" y="73"  text-anchor="middle" font-size="10" font-weight="600" fill="#1e40af">Load throughput_test.yaml</text>
+  <text x="147" y="89"  text-anchor="middle" font-size="9"  fill="#64748b">1 job · 10 cameras · 50 frames @ 10 fps</text>
+
+  <!-- sub-box 2: Manager -->
+  <rect x="282" y="57" width="292" height="42" rx="4" fill="#fff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="428" y="73"  text-anchor="middle" font-size="10" font-weight="600" fill="#1e40af">AcquisitionManager.from_yaml()</text>
+  <text x="428" y="89"  text-anchor="middle" font-size="9"  fill="#64748b">num_writers=8  ·  queue_size=1000</text>
+
+  <!-- sub-box 3: Resources -->
+  <rect x="590" y="57" width="244" height="42" rx="4" fill="#fff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="712" y="73"  text-anchor="middle" font-size="10" font-weight="600" fill="#1e40af">Creates resources</text>
+  <text x="712" y="89"  text-anchor="middle" font-size="9"  fill="#64748b">10 FakeCameras · LocalStorage · MetadataDB</text>
+
+  <!-- arrow: setup → run_all -->
+  <line x1="430" y1="106" x2="430" y2="120" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- ════════════════════════════════════════════
+       ROW 2 · RUN_ALL   y=122–168
+       ════════════════════════════════════════════ -->
+  <rect x="18" y="122" width="824" height="46" rx="6" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="430" y="141" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">manager.run_all()</text>
+  <text x="430" y="158" text-anchor="middle" font-size="9"  fill="#64748b">
+    WriteQueue.start() → spawns 8 daemon writer threads  ·  ThreadPoolExecutor(max_workers=1) → submits 1 job-worker
+  </text>
+
+  <!-- arrow: run_all → concurrent -->
+  <line x1="430" y1="168" x2="430" y2="182" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- ════════════════════════════════════════════
+       ROW 3 · CONCURRENT EXECUTION   y=184–500
+       ════════════════════════════════════════════ -->
+  <rect x="18" y="184" width="824" height="316" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,3"/>
+  <text x="28" y="199" font-size="8.5" font-weight="700" fill="#94a3b8" letter-spacing="1">CONCURRENT EXECUTION  (~5 seconds, all threads running simultaneously)</text>
+
+  <!-- ── LANE A: job-worker thread  x=28–222 ── -->
+  <rect x="28" y="206" width="194" height="286" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="125" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#ea580c">job-worker thread</text>
+
+  <rect x="38" y="230" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="245" text-anchor="middle" font-size="9" fill="#431407">_claim_cameras()  [Condition lock]</text>
+
+  <rect x="38" y="257" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="272" text-anchor="middle" font-size="9" fill="#431407">db.register_job("throughput_job")</text>
+
+  <rect x="38" y="284" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="299" text-anchor="middle" font-size="9" fill="#431407">_configure_camera()  × 10</text>
+
+  <rect x="38" y="311" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="326" text-anchor="middle" font-size="9" fill="#431407">camera.start_acquisition()  × 10</text>
+
+  <!-- wait box (dashed) -->
+  <rect x="38" y="338" width="174" height="40" rx="3" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="125" y="354" text-anchor="middle" font-size="9" font-weight="600" fill="#713f12">wait(done_events)  ⏸</text>
+  <text x="125" y="368" text-anchor="middle" font-size="8.5" fill="#78716c">blocks until all 10 cameras</text>
+  <text x="125" y="379" text-anchor="middle" font-size="8.5" fill="#78716c">deliver 50 frames each</text>
+
+  <rect x="38" y="383" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="398" text-anchor="middle" font-size="9" fill="#431407">camera.stop_acquisition()  × 10</text>
+
+  <rect x="38" y="410" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="425" text-anchor="middle" font-size="9" fill="#431407">db.complete_job()</text>
+
+  <rect x="38" y="437" width="174" height="22" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="0.8"/>
+  <text x="125" y="452" text-anchor="middle" font-size="9" fill="#431407">_release_cameras()  notify_all()</text>
+
+  <!-- arrow: Lane A start_acquisition → Lane B -->
+  <line x1="222" y1="322" x2="232" y2="322" stroke="#f97316" stroke-width="1.5" marker-end="url(#ah-o)"/>
+
+  <!-- ── LANE B: 10 camera threads  x=234–508 ── -->
+  <rect x="234" y="206" width="274" height="286" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="371" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">10 Camera Acquisition Threads</text>
+  <text x="371" y="236" text-anchor="middle" font-size="8.5" fill="#64748b">FakeCamera internal thread · 640×480 Mono16 · 10 fps · 50 frames</text>
+
+  <!-- Camera boxes: 2 columns × 5 rows -->
+  <rect x="244" y="244" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="303" y="257" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam0  acq-thread</text>
+  <rect x="376" y="244" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="435" y="257" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam5  acq-thread</text>
+
+  <rect x="244" y="266" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="303" y="279" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam1  acq-thread</text>
+  <rect x="376" y="266" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="435" y="279" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam6  acq-thread</text>
+
+  <rect x="244" y="288" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="303" y="301" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam2  acq-thread</text>
+  <rect x="376" y="288" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="435" y="301" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam7  acq-thread</text>
+
+  <rect x="244" y="310" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="303" y="323" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam3  acq-thread</text>
+  <rect x="376" y="310" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="435" y="323" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam8  acq-thread</text>
+
+  <rect x="244" y="332" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="303" y="345" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam4  acq-thread</text>
+  <rect x="376" y="332" width="118" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="435" y="345" text-anchor="middle" font-size="8.5" fill="#14532d" font-family="monospace, Courier New">cam9  acq-thread</text>
+
+  <!-- Callback box -->
+  <rect x="244" y="360" width="250" height="56" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="369" y="374" text-anchor="middle" font-size="9" font-weight="700" fill="#14532d">frame callback  (called per frame, per camera)</text>
+  <text x="369" y="388" text-anchor="middle" font-size="9" fill="#555" font-family="monospace, Courier New">path = job_id/000000/chan0.npy</text>
+  <text x="369" y="402" text-anchor="middle" font-size="9" fill="#555" font-family="monospace, Courier New">queue.submit(WriteTask(path, data, record))</text>
+
+  <!-- done_event row -->
+  <rect x="244" y="422" width="250" height="20" rx="3" fill="#fef9c3" stroke="#ca8a04" stroke-width="1"/>
+  <text x="369" y="436" text-anchor="middle" font-size="8.5" fill="#713f12">iter + 1 ≥ 50  →  done_event.set()</text>
+
+  <!-- stats note -->
+  <rect x="244" y="448" width="250" height="36" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="369" y="462" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">500 frames total · ~100 fps · ~60 MB/s</text>
+  <text x="369" y="476" text-anchor="middle" font-size="8.5" fill="#94a3b8">10 cams × 50 frames = 500 WriteTask submits</text>
+
+  <!-- ── curved arrow: callback → WriteQueue (elbow connector) ── -->
+  <!-- exits right of callback box (x=494, y=386), enters left of queue (x=522, y=252) -->
+  <path d="M494,386 L514,386 L514,252 L522,252"
+        stroke="#16a34a" stroke-width="1.5" fill="none" marker-end="url(#ah-g)"/>
+  <text x="518" y="325" text-anchor="middle" font-size="8" fill="#16a34a" transform="rotate(-90 518 325)">WriteTask</text>
+
+  <!-- ── LANE C: WriteQueue + 8 writer threads  x=520–834 ── -->
+  <rect x="520" y="206" width="314" height="286" rx="5" fill="#fdf4ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="677" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#7e22ce">WriteQueue + 8 Writer Threads</text>
+
+  <!-- Queue box -->
+  <rect x="548" y="230" width="258" height="46" rx="4" fill="#fff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="677" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="#7e22ce">WriteQueue</text>
+  <text x="677" y="263" text-anchor="middle" font-size="9"  fill="#555" font-family="monospace, Courier New">queue.Queue(maxsize=1000)</text>
+  <text x="677" y="273" text-anchor="middle" font-size="8"  fill="#94a3b8">put_nowait() — drops frame if full</text>
+
+  <!-- arrow: queue → workers -->
+  <line x1="677" y1="276" x2="677" y2="291" stroke="#9333ea" stroke-width="1.2" marker-end="url(#ah-p)"/>
+  <text x="681" y="287" font-size="8" fill="#9333ea">queue.get()</text>
+
+  <!-- 8 writer thread boxes: 2 col × 4 rows -->
+  <rect x="530" y="296" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="596" y="309" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-0</text>
+  <rect x="673" y="296" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="739" y="309" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-4</text>
+
+  <rect x="530" y="318" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="596" y="331" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-1</text>
+  <rect x="673" y="318" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="739" y="331" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-5</text>
+
+  <rect x="530" y="340" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="596" y="353" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-2</text>
+  <rect x="673" y="340" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="739" y="353" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-6</text>
+
+  <rect x="530" y="362" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="596" y="375" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-3</text>
+  <rect x="673" y="362" width="133" height="18" rx="3" fill="#e9d5ff" stroke="#9333ea" stroke-width="0.8"/>
+  <text x="739" y="375" text-anchor="middle" font-size="8.5" fill="#3b0764" font-family="monospace, Courier New">writer-7</text>
+
+  <!-- Per-worker ops box -->
+  <rect x="530" y="386" width="276" height="54" rx="3" fill="#faf5ff" stroke="#a855f7" stroke-width="1"/>
+  <text x="668" y="401" text-anchor="middle" font-size="9" font-weight="600" fill="#4c1d95">Per-worker loop:</text>
+  <text x="668" y="416" text-anchor="middle" font-size="9" fill="#555" font-family="monospace, Courier New">backend.store(path, np.ndarray)  ← atomic tmp→rename</text>
+  <text x="668" y="430" text-anchor="middle" font-size="9" fill="#555" font-family="monospace, Courier New">db.insert_image(ImageRecord)     ← SQLite WAL</text>
+
+  <!-- Shutdown note -->
+  <rect x="530" y="446" width="276" height="36" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="668" y="460" text-anchor="middle" font-size="9" fill="#475569">stop(): sends 8 sentinel Nones, joins all workers</text>
+  <text x="668" y="474" text-anchor="middle" font-size="8.5" fill="#94a3b8">guarantees no frames lost on clean shutdown</text>
+
+  <!-- ════════════════════════════════════════════
+       ROW 4 · STORAGE + RESULTS   y=510–600
+       ════════════════════════════════════════════ -->
+  <rect x="18" y="510" width="824" height="80" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="28" y="526" font-size="8.5" font-weight="700" fill="#ea580c" letter-spacing="1">STORAGE  +  RESULTS</text>
+
+  <!-- LocalStorageBackend -->
+  <rect x="28"  y="533" width="350" height="50" rx="4" fill="#fff" stroke="#fdba74" stroke-width="1"/>
+  <text x="203" y="549" text-anchor="middle" font-size="10" font-weight="600" fill="#9a3412">LocalStorageBackend  (.npy files)</text>
+  <text x="203" y="564" text-anchor="middle" font-size="9"  fill="#64748b" font-family="monospace, Courier New">{job_id}/{iter:06d}/{label}.npy</text>
+  <text x="203" y="577" text-anchor="middle" font-size="8.5" fill="#94a3b8">500 files  ·  ~300 MB total</text>
+
+  <!-- MetadataDB -->
+  <rect x="392" y="533" width="236" height="50" rx="4" fill="#fff" stroke="#fdba74" stroke-width="1"/>
+  <text x="510" y="549" text-anchor="middle" font-size="10" font-weight="600" fill="#9a3412">MetadataDB  (SQLite WAL)</text>
+  <text x="510" y="564" text-anchor="middle" font-size="9"  fill="#64748b">500 image rows inserted</text>
+  <text x="510" y="577" text-anchor="middle" font-size="8.5" fill="#94a3b8">per-thread connections · images + jobs tables</text>
+
+  <!-- Results box -->
+  <rect x="642" y="533" width="192" height="50" rx="4" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="738" y="548" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">Benchmark Results</text>
+  <text x="738" y="563" text-anchor="middle" font-size="9"   fill="#333" font-family="monospace, Courier New">~101 fps  ·  ~59 MB/s</text>
+  <text x="738" y="577" text-anchor="middle" font-size="8.5" fill="#64748b">500 written  ·  0 dropped</text>
+
+  <!-- ── writer-ops → LocalStorage arrow ── -->
+  <path d="M596,440 L596,498 L203,498 L203,532"
+        stroke="#9333ea" stroke-width="1.2" fill="none"
+        stroke-dasharray="5,3" marker-end="url(#ah-p)"/>
+
+  <!-- ── writer-ops → MetadataDB arrow ── -->
+  <path d="M668,440 L668,498 L510,498 L510,532"
+        stroke="#9333ea" stroke-width="1.2" fill="none"
+        stroke-dasharray="5,3" marker-end="url(#ah-p)"/>
+
+  <!-- ── WriteQueue.stats → Results ── -->
+  <path d="M806,500 L806,506 L738,506 L738,532"
+        stroke="#22c55e" stroke-width="1.2" fill="none"
+        stroke-dasharray="4,2" marker-end="url(#ah)"/>
+  <text x="810" y="518" font-size="8" fill="#22c55e">stats</text>
+
+  <!-- ════════════════════════════════════════════
+       LEGEND   bottom-right
+       ════════════════════════════════════════════ -->
+  <rect x="18" y="604" width="824" height="34" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="28"  y="614" width="12" height="12" rx="2" fill="#fed7aa" stroke="#f97316" stroke-width="1"/>
+  <text x="44"  y="624" font-size="9" fill="#475569">Job worker thread</text>
+  <rect x="148" y="614" width="12" height="12" rx="2" fill="#bbf7d0" stroke="#16a34a" stroke-width="1"/>
+  <text x="164" y="624" font-size="9" fill="#475569">Camera acq threads (×10)</text>
+  <rect x="304" y="614" width="12" height="12" rx="2" fill="#fff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="320" y="624" font-size="9" fill="#475569">WriteQueue  +  Writer threads (×8)</text>
+  <rect x="500" y="614" width="12" height="12" rx="2" fill="#fff" stroke="#fdba74" stroke-width="1"/>
+  <text x="516" y="624" font-size="9" fill="#475569">Storage (disk)</text>
+  <text x="610" y="624" font-size="9" fill="#94a3b8" font-style="italic">dashed border = blocking wait  ·  dashed arrow = async write path</text>
+
+</svg>

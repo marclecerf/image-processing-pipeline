@@ -1,0 +1,382 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 2000" width="1100" height="2000" font-family="'Courier New', monospace">
+  <defs>
+    <style>
+      .title { font-size: 13px; font-weight: bold; fill: #e2e8f0; letter-spacing: 1.5px; }
+      .subtitle { font-size: 10px; fill: #94a3b8; letter-spacing: 0.5px; }
+      .label { font-size: 10px; fill: #cbd5e1; }
+      .label-sm { font-size: 9px; fill: #94a3b8; }
+      .label-bold { font-size: 10px; font-weight: bold; fill: #f1f5f9; }
+      .phase-title { font-size: 14px; font-weight: bold; fill: #f8fafc; letter-spacing: 2px; }
+      .box-label { font-size: 10px; font-weight: bold; fill: #f1f5f9; }
+      .accent { fill: #38bdf8; }
+      .accent-green { fill: #4ade80; }
+      .accent-amber { fill: #fbbf24; }
+      .accent-red { fill: #f87171; }
+      .note { font-size: 9px; fill: #64748b; font-style: italic; }
+    </style>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#4ade80"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1100" height="2000" fill="#0f172a"/>
+
+  <!-- Subtle grid -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.4">
+    <line x1="0" y1="40" x2="1100" y2="40"/>
+    <line x1="0" y1="730" x2="1100" y2="730"/>
+    <line x1="0" y1="1210" x2="1100" y2="1210"/>
+    <line x1="0" y1="1520" x2="1100" y2="1520"/>
+    <line x1="0" y1="1960" x2="1100" y2="1960"/>
+  </g>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PHASE 1 HEADER -->
+  <!-- ═══════════════════════════════════ -->
+  <rect x="0" y="0" width="1100" height="40" fill="#1e293b"/>
+  <rect x="0" y="0" width="4" height="40" fill="#38bdf8"/>
+  <text x="20" y="26" class="phase-title">PHASE 1 — ACQUISITION</text>
+  <text x="340" y="26" class="subtitle">demo_quick.yaml: cam0..cam3, 3 jobs</text>
+
+  <!-- ── MAIN THREAD BOX ── -->
+  <rect x="30" y="55" width="680" height="70" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="30" y="55" width="4" height="70" rx="2" fill="#38bdf8"/>
+  <text x="50" y="75" class="box-label">MAIN THREAD  (demo.py)</text>
+  <text x="50" y="91" class="label">• polls write_queue.stats every 0.5s  (memory, no disk)</text>
+  <text x="50" y="107" class="label">• blocks on done.wait()</text>
+
+  <!-- spawns arrow -->
+  <line x1="370" y1="125" x2="370" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="378" y="142" class="note">spawns</text>
+
+  <!-- ── run_acquisition thread ── -->
+  <rect x="30" y="150" width="680" height="70" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="30" y="150" width="4" height="70" rx="2" fill="#7c3aed"/>
+  <text x="50" y="170" class="box-label">run_acquisition thread  (manager.run_all)</text>
+  <text x="50" y="186" class="label">• starts WriteQueue (4 writer threads)</text>
+  <text x="50" y="202" class="label">• submits 3 jobs to ThreadPoolExecutor</text>
+
+  <!-- 3 arrows down to job workers -->
+  <line x1="170" y1="220" x2="125" y2="263" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="370" y1="220" x2="370" y2="263" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="570" y1="220" x2="610" y2="263" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ── 3 Job Workers ── -->
+  <!-- Worker 0 -->
+  <rect x="20" y="265" width="200" height="130" rx="4" fill="#172033" stroke="#334155" stroke-width="1.5"/>
+  <rect x="20" y="265" width="4" height="130" rx="2" fill="#7c3aed"/>
+  <text x="40" y="283" class="box-label">job-worker 0</text>
+  <text x="40" y="298" class="label-sm">background_job</text>
+  <text x="40" y="312" class="label-sm">(cam3)</text>
+  <line x1="40" y1="320" x2="210" y2="320" stroke="#334155" stroke-width="1"/>
+  <text x="40" y="335" class="label-sm">register_complete_</text>
+  <text x="40" y="350" class="label-sm">job()</text>
+  <text x="40" y="375" class="label-sm accent">→ metadata.db</text>
+
+  <!-- Worker 1 -->
+  <rect x="270" y="265" width="200" height="130" rx="4" fill="#172033" stroke="#334155" stroke-width="1.5"/>
+  <rect x="270" y="265" width="4" height="130" rx="2" fill="#7c3aed"/>
+  <text x="290" y="283" class="box-label">job-worker 1</text>
+  <text x="290" y="298" class="label-sm">job0</text>
+  <text x="290" y="312" class="label-sm">(cam0, cam1)</text>
+  <line x1="290" y1="320" x2="460" y2="320" stroke="#334155" stroke-width="1"/>
+  <text x="290" y="335" class="label-sm">register_complete_</text>
+  <text x="290" y="350" class="label-sm">job()</text>
+  <text x="290" y="375" class="label-sm accent">→ metadata.db</text>
+
+  <!-- Worker 2 -->
+  <rect x="520" y="265" width="200" height="130" rx="4" fill="#172033" stroke="#334155" stroke-width="1.5"/>
+  <rect x="520" y="265" width="4" height="130" rx="2" fill="#7c3aed"/>
+  <text x="540" y="283" class="box-label">job-worker 2</text>
+  <text x="540" y="298" class="label-sm">job1</text>
+  <text x="540" y="312" class="label-sm">(cam2)</text>
+  <line x1="540" y1="320" x2="710" y2="320" stroke="#334155" stroke-width="1"/>
+  <text x="540" y="335" class="label-sm">register_complete_</text>
+  <text x="540" y="350" class="label-sm">job()</text>
+  <text x="540" y="375" class="label-sm accent">→ metadata.db</text>
+
+  <!-- arrows from workers down to cams -->
+  <line x1="120" y1="395" x2="100" y2="430" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="310" y1="395" x2="300" y2="430" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="420" y1="395" x2="430" y2="430" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="620" y1="395" x2="610" y2="430" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ── 4 FakeCam boxes ── -->
+  <!-- cam3 -->
+  <rect x="20" y="432" width="155" height="95" rx="4" fill="#0f2433" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="35" y="450" class="box-label">acq-cam3</text>
+  <text x="35" y="464" class="label-sm">FakeCam</text>
+  <text x="35" y="478" class="label-sm accent-amber">2 fps</text>
+  <text x="35" y="492" class="label-sm">generates frames</text>
+  <text x="35" y="506" class="label-sm">→ enqueue</text>
+
+  <!-- cam0 -->
+  <rect x="195" y="432" width="155" height="95" rx="4" fill="#0f2433" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="210" y="450" class="box-label">acq-cam0</text>
+  <text x="210" y="464" class="label-sm">FakeCam</text>
+  <text x="210" y="478" class="label-sm accent-green">10 fps</text>
+  <text x="210" y="492" class="label-sm">generates frames</text>
+  <text x="210" y="506" class="label-sm">→ enqueue</text>
+
+  <!-- cam1 -->
+  <rect x="370" y="432" width="155" height="95" rx="4" fill="#0f2433" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="385" y="450" class="box-label">acq-cam1</text>
+  <text x="385" y="464" class="label-sm">FakeCam</text>
+  <text x="385" y="478" class="label-sm accent-green">10 fps</text>
+  <text x="385" y="492" class="label-sm">generates frames</text>
+  <text x="385" y="506" class="label-sm">→ enqueue</text>
+
+  <!-- cam2 -->
+  <rect x="545" y="432" width="155" height="95" rx="4" fill="#0f2433" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="560" y="450" class="box-label">acq-cam2</text>
+  <text x="560" y="464" class="label-sm">FakeCam</text>
+  <text x="560" y="478" class="label-sm accent-red">5 fps</text>
+  <text x="560" y="492" class="label-sm">generates frames</text>
+  <text x="560" y="506" class="label-sm">→ enqueue</text>
+
+  <!-- callback note -->
+  <text x="30" y="548" class="note">frame callbacks  (fast, non-blocking — just enqueue)</text>
+
+  <!-- converging lines to queue -->
+  <line x1="97" y1="527" x2="97" y2="558" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+  <line x1="272" y1="527" x2="272" y2="558" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+  <line x1="447" y1="527" x2="447" y2="558" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+  <line x1="622" y1="527" x2="622" y2="558" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+  <!-- horizontal connector -->
+  <line x1="97" y1="558" x2="622" y2="558" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+  <!-- down to queue -->
+  <line x1="360" y1="558" x2="360" y2="578" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- ── Queue box ── -->
+  <rect x="190" y="580" width="340" height="80" rx="4" fill="#0d2035" stroke="#1e4976" stroke-width="1.5"/>
+  <rect x="190" y="580" width="4" height="80" rx="2" fill="#38bdf8"/>
+  <text x="210" y="600" class="box-label accent">queue.Queue</text>
+  <text x="210" y="616" class="label-sm">maxsize = 500  •  shared, thread-safe</text>
+  <text x="210" y="630" class="label-sm">put_nowait: drops if full</text>
+  <text x="210" y="645" class="label-sm">[WriteTask objects]</text>
+
+  <!-- 4 workers draining queue -->
+  <text x="210" y="680" class="note">4 workers drain this queue</text>
+  <line x1="265" y1="660" x2="200" y2="695" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="320" y1="660" x2="300" y2="695" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="400" y1="660" x2="415" y2="695" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="455" y1="660" x2="520" y2="695" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ── 4 Writer threads ── -->
+  <rect x="140" y="697" width="85" height="32" rx="3" fill="#1a2a1a" stroke="#2d5a2d" stroke-width="1.5"/>
+  <text x="182" y="717" class="label-sm" text-anchor="middle">writer-0</text>
+  <rect x="255" y="697" width="85" height="32" rx="3" fill="#1a2a1a" stroke="#2d5a2d" stroke-width="1.5"/>
+  <text x="297" y="717" class="label-sm" text-anchor="middle">writer-1</text>
+  <rect x="370" y="697" width="85" height="32" rx="3" fill="#1a2a1a" stroke="#2d5a2d" stroke-width="1.5"/>
+  <text x="412" y="717" class="label-sm" text-anchor="middle">writer-2</text>
+  <rect x="485" y="697" width="85" height="32" rx="3" fill="#1a2a1a" stroke="#2d5a2d" stroke-width="1.5"/>
+  <text x="527" y="717" class="label-sm" text-anchor="middle">writer-3</text>
+
+  <!-- converging lines from writers down -->
+  <line x1="182" y1="729" x2="182" y2="752" stroke="#4ade80" stroke-width="1" opacity="0.6"/>
+  <line x1="297" y1="729" x2="297" y2="752" stroke="#4ade80" stroke-width="1" opacity="0.6"/>
+  <line x1="412" y1="729" x2="412" y2="752" stroke="#4ade80" stroke-width="1" opacity="0.6"/>
+  <line x1="527" y1="729" x2="527" y2="752" stroke="#4ade80" stroke-width="1" opacity="0.6"/>
+  <line x1="182" y1="752" x2="527" y2="752" stroke="#4ade80" stroke-width="1" opacity="0.6"/>
+
+  <!-- split to two disk targets -->
+  <line x1="280" y1="752" x2="215" y2="770" stroke="#4ade80" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <line x1="430" y1="752" x2="560" y2="770" stroke="#4ade80" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+
+  <!-- DISK WRITE label -->
+  <text x="215" y="766" class="note accent-green">DISK WRITE</text>
+  <text x="548" y="766" class="note accent-green">DISK WRITE</text>
+
+  <!-- ── Images folder ── -->
+  <rect x="30" y="775" width="310" height="160" rx="4" fill="#111a11" stroke="#2d5a2d" stroke-width="1.5"/>
+  <rect x="30" y="775" width="4" height="160" rx="2" fill="#4ade80"/>
+  <text x="50" y="795" class="box-label accent-green">images/</text>
+  <text x="50" y="811" class="label-sm">  job0/000000/</text>
+  <text x="50" y="825" class="label-sm">    absorption.npy</text>
+  <text x="50" y="839" class="label-sm">    reference.npy</text>
+  <text x="50" y="853" class="label-sm">  job0/000001/...</text>
+  <text x="50" y="867" class="label-sm">  job1/000000/</text>
+  <text x="50" y="881" class="label-sm">    background.npy</text>
+  <text x="50" y="895" class="label-sm">  background_job/...</text>
+  <line x1="50" y1="903" x2="330" y2="903" stroke="#2d5a2d" stroke-width="1"/>
+  <text x="50" y="920" class="note">atomic: .tmp → rename</text>
+
+  <!-- ── metadata.db ── -->
+  <rect x="390" y="775" width="340" height="160" rx="4" fill="#1a1a11" stroke="#5a4d2d" stroke-width="1.5"/>
+  <rect x="390" y="775" width="4" height="160" rx="2" fill="#fbbf24"/>
+  <text x="410" y="795" class="box-label accent-amber">metadata.db</text>
+  <text x="410" y="811" class="label-sm">(SQLite WAL)</text>
+  <text x="410" y="831" class="label-sm">writer threads each get</text>
+  <text x="410" y="845" class="label-sm">their own conn (threading.local)</text>
+  <text x="410" y="865" class="label-sm">INSERT INTO images</text>
+  <line x1="410" y1="878" x2="720" y2="878" stroke="#5a4d2d" stroke-width="1"/>
+  <text x="410" y="895" class="note">WAL: readers never block on writers</text>
+  <text x="410" y="910" class="note">job-workers: register_job() + complete_job()</text>
+  <text x="410" y="924" class="note">via thread-local connections</text>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PHASE 2 HEADER -->
+  <!-- ═══════════════════════════════════ -->
+  <rect x="0" y="960" width="1100" height="40" fill="#1e293b"/>
+  <rect x="0" y="960" width="4" height="40" fill="#4ade80"/>
+  <text x="20" y="986" class="phase-title">PHASE 2 — ANALYSIS</text>
+  <text x="270" y="986" class="subtitle">after acquisition, back on MAIN THREAD</text>
+
+  <!-- Main thread analysis -->
+  <rect x="30" y="1015" width="200" height="50" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="30" y="1015" width="4" height="50" rx="2" fill="#4ade80"/>
+  <text x="50" y="1034" class="box-label">MAIN THREAD</text>
+  <text x="50" y="1050" class="label">Analysis("job0")</text>
+
+  <!-- down arrow from main -->
+  <line x1="130" y1="1065" x2="130" y2="1090" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- job.summary branch -->
+  <line x1="130" y1="1095" x2="350" y2="1095" stroke="#475569" stroke-width="1"/>
+  <line x1="130" y1="1095" x2="130" y2="1160" stroke="#475569" stroke-width="1"/>
+
+  <!-- job.summary box -->
+  <rect x="80" y="1090" width="400" height="30" rx="3" fill="none" stroke="none"/>
+  <text x="135" y="1107" class="label">├─ job.summary()</text>
+  <line x1="290" y1="1105" x2="400" y2="1105" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
+  <rect x="405" y="1090" width="200" height="30" rx="3" fill="#1a1a11" stroke="#5a4d2d" stroke-width="1.5"/>
+  <text x="415" y="1110" class="label-sm accent-amber">metadata.db (SELECT)</text>
+
+  <!-- job[0] branch -->
+  <text x="135" y="1155" class="label">└─ job[0]["absorption"]</text>
+
+  <line x1="130" y1="1160" x2="130" y2="1230" stroke="#475569" stroke-width="1"/>
+
+  <!-- LRUDiskCache hit -->
+  <text x="145" y="1195" class="label">├─ LRUDiskCache.get()</text>
+  <line x1="310" y1="1192" x2="400" y2="1192" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
+  <rect x="405" y="1178" width="260" height="28" rx="3" fill="#0d2035" stroke="#1e4976" stroke-width="1.5"/>
+  <text x="415" y="1196" class="label-sm accent">.cache/ab/ab1234.npy  (READ, hit)</text>
+
+  <!-- on miss -->
+  <text x="145" y="1240" class="label">└─ on miss:</text>
+
+  <line x1="130" y1="1245" x2="130" y2="1320" stroke="#475569" stroke-width="1"/>
+
+  <!-- MetadataDB -->
+  <text x="160" y="1278" class="label">├─ MetadataDB.get_image()</text>
+  <line x1="330" y1="1275" x2="400" y2="1275" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
+  <rect x="405" y="1262" width="200" height="28" rx="3" fill="#1a1a11" stroke="#5a4d2d" stroke-width="1.5"/>
+  <text x="415" y="1280" class="label-sm accent-amber">metadata.db (SELECT)</text>
+
+  <!-- LocalBackend -->
+  <text x="160" y="1315" class="label">└─ LocalBackend.retrieve()</text>
+  <line x1="330" y1="1312" x2="400" y2="1312" stroke="#4ade80" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-green)"/>
+  <rect x="405" y="1298" width="300" height="28" rx="3" fill="#111a11" stroke="#2d5a2d" stroke-width="1.5"/>
+  <text x="415" y="1316" class="label-sm accent-green">images/job0/000000/absorption.npy</text>
+
+  <!-- LRUDiskCache.put -->
+  <line x1="130" y1="1330" x2="130" y2="1360" stroke="#475569" stroke-width="1"/>
+  <text x="155" y="1355" class="label">└─ LRUDiskCache.put()</text>
+  <line x1="295" y1="1352" x2="400" y2="1352" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
+  <rect x="405" y="1338" width="260" height="28" rx="3" fill="#0d2035" stroke="#1e4976" stroke-width="1.5"/>
+  <text x="415" y="1356" class="label-sm accent">.cache/ab/ab1234.npy  (WRITE)</text>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- PHASE 3 HEADER -->
+  <!-- ═══════════════════════════════════ -->
+  <rect x="0" y="1400" width="1100" height="40" fill="#1e293b"/>
+  <rect x="0" y="1400" width="4" height="40" fill="#f87171"/>
+  <text x="20" y="1426" class="phase-title">PHASE 3 — LIFECYCLE</text>
+  <text x="270" y="1426" class="subtitle">after analysis, MAIN THREAD</text>
+
+  <!-- Main thread lifecycle -->
+  <rect x="30" y="1455" width="240" height="50" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="30" y="1455" width="4" height="50" rx="2" fill="#f87171"/>
+  <text x="50" y="1474" class="box-label">MAIN THREAD</text>
+  <text x="50" y="1490" class="label">LifecyclePolicy.run_once(db)</text>
+
+  <line x1="150" y1="1505" x2="150" y2="1530" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <line x1="150" y1="1535" x2="150" y2="1610" stroke="#475569" stroke-width="1"/>
+
+  <!-- find_expired -->
+  <text x="165" y="1560" class="label">├─ db.find_expired()</text>
+  <line x1="295" y1="1557" x2="400" y2="1557" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
+  <rect x="405" y="1543" width="290" height="28" rx="3" fill="#1a1a11" stroke="#5a4d2d" stroke-width="1.5"/>
+  <text x="415" y="1561" class="label-sm accent-amber">metadata.db  (SELECT WHERE is_deleted=0)</text>
+
+  <!-- for each expired -->
+  <text x="165" y="1610" class="label">└─ for each expired image:</text>
+  <line x1="150" y1="1615" x2="150" y2="1680" stroke="#475569" stroke-width="1"/>
+
+  <!-- backend.delete -->
+  <text x="180" y="1650" class="label">├─ backend.delete()</text>
+  <line x1="295" y1="1647" x2="400" y2="1647" stroke="#f87171" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <rect x="405" y="1633" width="280" height="28" rx="3" fill="#2a1111" stroke="#5a2d2d" stroke-width="1.5"/>
+  <text x="415" y="1651" class="label-sm accent-red">images/.../....npy  (DELETE file)</text>
+
+  <!-- db.mark_deleted -->
+  <text x="180" y="1695" class="label">└─ db.mark_deleted()</text>
+  <line x1="295" y1="1692" x2="400" y2="1692" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-amber)"/>
+  <rect x="405" y="1678" width="290" height="28" rx="3" fill="#1a1a11" stroke="#5a4d2d" stroke-width="1.5"/>
+  <text x="415" y="1696" class="label-sm accent-amber">metadata.db  (UPDATE is_deleted=1)</text>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- SUMMARY TABLE -->
+  <!-- ═══════════════════════════════════ -->
+  <rect x="0" y="1750" width="1100" height="40" fill="#1e293b"/>
+  <rect x="0" y="1750" width="4" height="40" fill="#94a3b8"/>
+  <text x="20" y="1776" class="phase-title">SUMMARY — What Touches Disk</text>
+
+  <!-- Table header -->
+  <rect x="30" y="1800" width="1040" height="28" rx="2" fill="#1e293b"/>
+  <text x="50" y="1819" class="label-bold">Thread</text>
+  <text x="350" y="1819" class="label-bold">Writes to</text>
+  <text x="700" y="1819" class="label-bold">Reads from</text>
+
+  <!-- Row separator -->
+  <line x1="30" y1="1828" x2="1070" y2="1828" stroke="#334155" stroke-width="1"/>
+
+  <!-- Row 1 -->
+  <rect x="30" y="1830" width="1040" height="34" rx="0" fill="#111827"/>
+  <text x="50" y="1852" class="label accent-green">writer-0..3</text>
+  <text x="350" y="1846" class="label-sm">images/**/*.npy</text>
+  <text x="350" y="1860" class="label-sm">metadata.db (INSERT)</text>
+  <text x="700" y="1852" class="label-sm" fill="#475569">—</text>
+
+  <line x1="30" y1="1864" x2="1070" y2="1864" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Row 2 -->
+  <rect x="30" y="1865" width="1040" height="28" rx="0" fill="#0f172a"/>
+  <text x="50" y="1884" class="label accent">job-worker-0..2</text>
+  <text x="350" y="1884" class="label-sm">metadata.db (INSERT job)</text>
+  <text x="700" y="1884" class="label-sm" fill="#475569">—</text>
+
+  <line x1="30" y1="1893" x2="1070" y2="1893" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Row 3 -->
+  <rect x="30" y="1894" width="1040" height="34" rx="0" fill="#111827"/>
+  <text x="50" y="1907" class="label accent-amber">main (Analysis)</text>
+  <text x="350" y="1907" class="label-sm">.cache/**/*.npy</text>
+  <text x="700" y="1907" class="label-sm">images/**/*.npy</text>
+  <text x="700" y="1921" class="label-sm">metadata.db (SELECT)</text>
+
+  <line x1="30" y1="1928" x2="1070" y2="1928" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Row 4 -->
+  <rect x="30" y="1929" width="1040" height="34" rx="0" fill="#0f172a"/>
+  <text x="50" y="1942" class="label accent-red">main (Lifecycle)</text>
+  <text x="350" y="1942" class="label-sm">metadata.db (UPDATE)</text>
+  <text x="350" y="1956" class="label-sm">[deletes images/**/*.npy]</text>
+  <text x="700" y="1942" class="label-sm">metadata.db (SELECT)</text>
+
+  <!-- footer -->
+  <rect x="30" y="1963" width="1040" height="1" fill="#334155"/>
+</svg>

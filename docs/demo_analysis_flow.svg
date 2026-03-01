@@ -1,0 +1,318 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1310" viewBox="0 0 860 1310"
+     font-family="'Segoe UI', Arial, sans-serif" font-size="12">
+
+  <defs>
+    <marker id="arr"     markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-grn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- ── Background ── -->
+  <rect width="860" height="1310" fill="#f8fafc"/>
+
+  <!-- ══════════════════════════════════════════
+       LEGEND  (top-right)
+  ══════════════════════════════════════════ -->
+  <rect x="630" y="40" width="215" height="140" rx="7" fill="white" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="643" y="58" font-size="11" font-weight="700" fill="#0f172a">Legend</text>
+  <rect x="643" y="65"  width="14" height="11" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="663" y="75"  font-size="11" fill="#334155">Script / demo.py</text>
+  <rect x="643" y="82"  width="14" height="11" rx="2" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="663" y="92"  font-size="11" fill="#334155">MetadataDB (SQLite)</text>
+  <rect x="643" y="99"  width="14" height="11" rx="2" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="663" y="109" font-size="11" fill="#334155">LRUDiskCache</text>
+  <rect x="643" y="116" width="14" height="11" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="663" y="126" font-size="11" fill="#334155">LocalStorageBackend</text>
+  <rect x="643" y="133" width="14" height="11" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="663" y="143" font-size="11" fill="#334155">Analysis / IterationAccessor</text>
+  <rect x="643" y="150" width="14" height="11" rx="2" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="663" y="160" font-size="11" fill="#334155">Error / alternate path</text>
+
+  <!-- ══════════════════════════════════════════
+       TITLE
+  ══════════════════════════════════════════ -->
+  <text x="300" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">
+    demo.py --section analysis — Process Flow
+  </text>
+
+  <!-- ══════════════════════════════════════════
+       BOX 1 — CLI entry
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="42" width="540" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330" y="65" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">
+    python demo.py --section analysis
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="80" x2="330" y2="95" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 2 — Setup data dir
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="95" width="540" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330" y="118" text-anchor="middle" font-size="12" fill="#1e3a8a">
+    Create temp data_dir  (mkdtemp)  or use --data-dir
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="133" x2="330" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 3 — demo_analysis_api
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="148" width="540" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330" y="171" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">
+    demo_analysis_api(data_dir)
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="186" x2="330" y2="201" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 4 — MetadataDB open
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="201" width="540" height="38" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="330" y="224" text-anchor="middle" font-size="12" fill="#4c1d95">
+    MetadataDB(metadata.db)
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="239" x2="330" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 5 — SELECT query
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="254" width="540" height="38" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="330" y="277" text-anchor="middle" font-size="11.5" fill="#4c1d95" font-style="italic">
+    SELECT job_id FROM jobs WHERE completed_at IS NOT NULL
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="292" x2="330" y2="307" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       DIAMOND 1 — Completed jobs?
+  ══════════════════════════════════════════ -->
+  <!-- center (330, 336), hw=82, hh=28 -->
+  <polygon points="330,308 412,336 330,364 248,336" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="330" y="340" text-anchor="middle" font-size="12" fill="#713f12">Completed jobs?</text>
+
+  <!-- NO arrow → right to error A -->
+  <line x1="414" y1="336" x2="617" y2="336" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <text x="512" y="329" text-anchor="middle" font-size="10" fill="#dc2626">No</text>
+  <!-- Error box A -->
+  <rect x="619" y="317" width="200" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="719" y="333" text-anchor="middle" font-size="11"   fill="#991b1b">print "No completed jobs"</text>
+  <text x="719" y="349" text-anchor="middle" font-size="11"   fill="#991b1b">→ return</text>
+
+  <!-- YES arrow ↓ -->
+  <line x1="330" y1="366" x2="330" y2="383" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="342" y="379" font-size="10" fill="#475569">Yes</text>
+
+  <!-- ══════════════════════════════════════════
+       OUTER LOOP GROUP — For each job_id
+  ══════════════════════════════════════════ -->
+  <rect x="46" y="383" width="568" height="800" rx="8"
+        fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7,4"/>
+  <text x="60" y="399" font-size="11" fill="#64748b" font-style="italic">For each job_id (sorted)…</text>
+
+  <!-- ══════════════════════════════════════════
+       BOX 6 — Analysis.__init__()  (tall)
+  ══════════════════════════════════════════ -->
+  <rect x="62" y="404" width="535" height="102" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="329" y="422" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0c4a6e">
+    Analysis(job_id, storage_root, db_path, cache_size_mb=50)
+  </text>
+  <line x1="72" y1="428" x2="587" y2="428" stroke="#bae6fd" stroke-width="1"/>
+  <text x="76" y="445" font-size="11.5" fill="#0369a1">  ① new MetadataDB(db_path)</text>
+  <text x="76" y="462" font-size="11.5" fill="#0369a1">  ② new LRUDiskCache(cache_root, 50 MB)  —  scan existing .npy files by mtime</text>
+  <text x="76" y="479" font-size="11.5" fill="#0369a1">  ③ new LocalStorageBackend(storage_root)</text>
+  <text x="76" y="496" font-size="11.5" fill="#0369a1">  ④ validate job_id in DB  →  raise JobNotFoundError if missing</text>
+
+  <!-- arrow -->
+  <line x1="330" y1="506" x2="330" y2="521" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 7 — job.summary()
+  ══════════════════════════════════════════ -->
+  <rect x="62" y="521" width="535" height="38" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="329" y="544" text-anchor="middle" font-size="12" fill="#4c1d95">
+    job.summary()  →  MetadataDB.job_summary(job_id)
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="559" x2="330" y2="574" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 8 — Print summary
+  ══════════════════════════════════════════ -->
+  <rect x="62" y="574" width="535" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="329" y="597" text-anchor="middle" font-size="12" fill="#1e3a8a">
+    Print: iterations_completed, labels, cameras, total_images
+  </text>
+
+  <!-- arrow into inner loop -->
+  <line x1="330" y1="612" x2="330" y2="628" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       INNER LOOP GROUP — For each label/iteration
+  ══════════════════════════════════════════ -->
+  <rect x="55" y="628" width="549" height="545" rx="7"
+        fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="70" y="644" font-size="11" fill="#15803d" font-style="italic">
+    For label in labels[:2],  iteration in [0, min(2, N−1)]…
+  </text>
+
+  <!-- ══════════════════════════════════════════
+       BOX 9 — job[iter][label]
+  ══════════════════════════════════════════ -->
+  <rect x="70" y="649" width="520" height="38" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="330" y="672" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0c4a6e">
+    job[iteration][label]  →  IterationAccessor._fetch(label)
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="687" x2="330" y2="702" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 10 — LRUDiskCache.get
+  ══════════════════════════════════════════ -->
+  <rect x="70" y="702" width="520" height="38" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="330" y="725" text-anchor="middle" font-size="12" fill="#7c2d12">
+    ① LRUDiskCache.get(cache_key)  —  key = "job_id/iteration/label"
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="740" x2="330" y2="755" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       DIAMOND 2 — Cache hit?
+  ══════════════════════════════════════════ -->
+  <!-- center (330, 782), hw=70, hh=26 -->
+  <polygon points="330,756 400,782 330,808 260,782" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="330" y="786" text-anchor="middle" font-size="12" fill="#713f12">Cache hit?</text>
+
+  <!-- HIT arrow → right -->
+  <line x1="402" y1="782" x2="617" y2="782" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arr-grn)"/>
+  <text x="506" y="776" text-anchor="middle" font-size="10" fill="#16a34a">Hit</text>
+  <!-- Hit box -->
+  <rect x="619" y="762" width="200" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="719" y="778" text-anchor="middle" font-size="11.5" fill="#14532d">Return cached ndarray ✓</text>
+  <text x="719" y="795" text-anchor="middle" font-size="10"   fill="#15803d">(skip steps ②③④)</text>
+
+  <!-- MISS arrow ↓ -->
+  <line x1="330" y1="810" x2="330" y2="825" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="342" y="821" font-size="10" fill="#475569">Miss</text>
+
+  <!-- ══════════════════════════════════════════
+       BOX 11 — MetadataDB.get_image
+  ══════════════════════════════════════════ -->
+  <rect x="70" y="825" width="520" height="38" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="330" y="848" text-anchor="middle" font-size="12" fill="#4c1d95">
+    ② MetadataDB.get_image(job_id, iteration, label)
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="863" x2="330" y2="878" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       DIAMOND 3 — Record found?
+  ══════════════════════════════════════════ -->
+  <!-- center (330, 905), hw=70, hh=26 -->
+  <polygon points="330,879 400,905 330,931 260,905" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="330" y="909" text-anchor="middle" font-size="12" fill="#713f12">Found?</text>
+
+  <!-- NO arrow → right -->
+  <line x1="402" y1="905" x2="617" y2="905" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <text x="506" y="898" text-anchor="middle" font-size="10" fill="#dc2626">No</text>
+  <!-- Error box C -->
+  <rect x="619" y="878" width="200" height="54" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="719" y="897" text-anchor="middle" font-size="11"   fill="#991b1b">raise IterationNotFoundError</text>
+  <text x="719" y="912" text-anchor="middle" font-size="10.5" fill="#991b1b">  or LabelNotFoundError</text>
+  <text x="719" y="926" text-anchor="middle" font-size="10"   fill="#b91c1c">(caught → print error)</text>
+
+  <!-- YES arrow ↓ -->
+  <line x1="330" y1="933" x2="330" y2="948" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="342" y="944" font-size="10" fill="#475569">Yes</text>
+
+  <!-- ══════════════════════════════════════════
+       DIAMOND 4 — is_deleted?
+  ══════════════════════════════════════════ -->
+  <!-- center (330, 975), hw=70, hh=26 -->
+  <polygon points="330,949 400,975 330,1001 260,975" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="330" y="979" text-anchor="middle" font-size="12" fill="#713f12">rec.is_deleted?</text>
+
+  <!-- YES arrow → right -->
+  <line x1="402" y1="975" x2="617" y2="975" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <text x="506" y="968" text-anchor="middle" font-size="10" fill="#dc2626">Yes</text>
+  <!-- Error box D -->
+  <rect x="619" y="954" width="200" height="42" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="719" y="971" text-anchor="middle" font-size="11"   fill="#991b1b">raise ImageDeletedError</text>
+  <text x="719" y="988" text-anchor="middle" font-size="10"   fill="#b91c1c">(caught → print error)</text>
+
+  <!-- NO arrow ↓ -->
+  <line x1="330" y1="1003" x2="330" y2="1018" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="342" y="1014" font-size="10" fill="#475569">No</text>
+
+  <!-- ══════════════════════════════════════════
+       BOX 12 — LocalStorageBackend.retrieve
+  ══════════════════════════════════════════ -->
+  <rect x="70" y="1018" width="520" height="38" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="330" y="1041" text-anchor="middle" font-size="12" fill="#14532d">
+    ③ LocalStorageBackend.retrieve(storage_path)  →  np.load(.npy)
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="1056" x2="330" y2="1071" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 13 — LRUDiskCache.put
+  ══════════════════════════════════════════ -->
+  <rect x="70" y="1071" width="520" height="38" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="330" y="1094" text-anchor="middle" font-size="12" fill="#7c2d12">
+    ④ LRUDiskCache.put(cache_key, data)  —  evict LRU if over 50 MB
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="1109" x2="330" y2="1124" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 14 — Return / print frame info
+  ══════════════════════════════════════════ -->
+  <rect x="70" y="1124" width="520" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330" y="1147" text-anchor="middle" font-size="12" fill="#1e3a8a">
+    Return ndarray  ·  print shape, dtype, mean
+  </text>
+
+  <!-- END INNER LOOP (rect bottom = 1173) -->
+  <!-- END OUTER LOOP (rect bottom = 1183) -->
+
+  <!-- arrow out of loops -->
+  <line x1="330" y1="1183" x2="330" y2="1200" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 15 — Cleanup
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="1200" width="540" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330" y="1223" text-anchor="middle" font-size="12" fill="#1e3a8a">
+    shutil.rmtree(data_dir)  [only if temp dir was auto-created]
+  </text>
+
+  <!-- arrow -->
+  <line x1="330" y1="1238" x2="330" y2="1253" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════════════════════════════
+       BOX 16 — Done
+  ══════════════════════════════════════════ -->
+  <rect x="60" y="1253" width="540" height="40" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="330" y="1278" text-anchor="middle" font-size="13" font-weight="700" fill="white">
+    Done ✓
+  </text>
+
+</svg>

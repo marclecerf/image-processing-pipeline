@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 716" width="700" height="716" font-family="'Cascadia Code','Fira Mono',monospace">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#585b70"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="700" height="716" fill="#1e1e2e"/>
+
+  <!-- ── ENTRY ── -->
+  <rect x="170" y="16" width="360" height="44" rx="6" fill="#181825" stroke="#89b4fa" stroke-width="1.5"/>
+  <text x="350" y="34" text-anchor="middle" font-size="12" fill="#89b4fa" font-weight="bold">demo.py --section lifecycle</text>
+  <text x="350" y="52" text-anchor="middle" font-size="10" fill="#a6adc8">creates temp dir · calls demo_lifecycle(data_dir)</text>
+
+  <!-- Arrow 1 -->
+  <line x1="350" y1="60" x2="350" y2="88" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── SETUP ROW ── -->
+  <rect x="58" y="88" width="255" height="52" rx="5" fill="#181825" stroke="#cba6f7" stroke-width="1.5"/>
+  <text x="185" y="108" text-anchor="middle" font-size="12" fill="#cba6f7" font-weight="bold">MetadataDB</text>
+  <text x="185" y="126" text-anchor="middle" font-size="10" fill="#a6adc8">data_dir/metadata.db  (SQLite WAL)</text>
+
+  <rect x="387" y="88" width="255" height="52" rx="5" fill="#181825" stroke="#cba6f7" stroke-width="1.5"/>
+  <text x="514" y="108" text-anchor="middle" font-size="12" fill="#cba6f7" font-weight="bold">LocalStorageBackend</text>
+  <text x="514" y="126" text-anchor="middle" font-size="10" fill="#a6adc8">data_dir/images/  (.npy files)</text>
+
+  <!-- Converging arrows from setup boxes to query box -->
+  <line x1="185" y1="140" x2="270" y2="166" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="514" y1="140" x2="432" y2="166" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── QUERY COMPLETED JOB ── -->
+  <rect x="152" y="166" width="396" height="46" rx="5" fill="#181825" stroke="#f9e2af" stroke-width="1.5"/>
+  <text x="350" y="186" text-anchor="middle" font-size="12" fill="#f9e2af" font-weight="bold">Query: first completed job</text>
+  <text x="350" y="203" text-anchor="middle" font-size="10" fill="#a6adc8">SELECT job_id FROM jobs WHERE completed_at IS NOT NULL LIMIT 1</text>
+
+  <!-- Arrow -->
+  <line x1="350" y1="212" x2="350" y2="240" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── BEFORE SNAPSHOT ── -->
+  <rect x="152" y="240" width="396" height="46" rx="5" fill="#181825" stroke="#f9e2af" stroke-width="1.5"/>
+  <text x="350" y="260" text-anchor="middle" font-size="12" fill="#f9e2af" font-weight="bold">db.job_summary(job_id)  →  "before"</text>
+  <text x="350" y="278" text-anchor="middle" font-size="10" fill="#a6adc8">total_images=N,  deleted_count=0</text>
+
+  <!-- Arrow -->
+  <line x1="350" y1="286" x2="350" y2="314" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── LIFECYCLE POLICY ── -->
+  <rect x="152" y="314" width="396" height="46" rx="5" fill="#181825" stroke="#a6e3a1" stroke-width="1.5"/>
+  <text x="350" y="334" text-anchor="middle" font-size="12" fill="#a6e3a1" font-weight="bold">LifecyclePolicy(retention_days=0)</text>
+  <text x="350" y="352" text-anchor="middle" font-size="10" fill="#a6adc8">retention_seconds = 0  →  every image is expired immediately</text>
+
+  <!-- Arrow -->
+  <line x1="350" y1="360" x2="350" y2="388" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── RUN ONCE outer box ── -->
+  <rect x="58" y="388" width="584" height="158" rx="6" fill="#181825" stroke="#a6e3a1" stroke-width="1.5"/>
+  <text x="350" y="408" text-anchor="middle" font-size="12" fill="#a6e3a1" font-weight="bold">policy.run_once(db)</text>
+
+  <!-- find_expired row -->
+  <rect x="78" y="416" width="544" height="28" rx="4" fill="#313244"/>
+  <text x="350" y="435" text-anchor="middle" font-size="11" fill="#f9e2af">db.find_expired(0 s)  →  all image records (expired = all)</text>
+
+  <!-- for each label -->
+  <text x="86" y="463" font-size="10" fill="#585b70">for each expired record:</text>
+
+  <!-- delete box -->
+  <rect x="98" y="468" width="238" height="34" rx="4" fill="#2a1f2a" stroke="#f38ba8" stroke-width="1"/>
+  <text x="217" y="483" text-anchor="middle" font-size="11" fill="#f38ba8" font-weight="bold">primary.delete(storage_path)</text>
+  <text x="217" y="497" text-anchor="middle" font-size="9" fill="#a6adc8">removes .npy file from disk</text>
+
+  <!-- mark_deleted box -->
+  <rect x="364" y="468" width="238" height="34" rx="4" fill="#1f1f2a" stroke="#cba6f7" stroke-width="1"/>
+  <text x="483" y="483" text-anchor="middle" font-size="11" fill="#cba6f7" font-weight="bold">db.mark_deleted(...)</text>
+  <text x="483" y="497" text-anchor="middle" font-size="9" fill="#a6adc8">sets is_deleted = 1 in SQLite</text>
+
+  <!-- return value -->
+  <text x="350" y="534" text-anchor="middle" font-size="10" fill="#a6adc8">→  { deleted: N,  offloaded: 0,  errors: 0 }</text>
+
+  <!-- Arrow -->
+  <line x1="350" y1="546" x2="350" y2="574" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── AFTER SNAPSHOT ── -->
+  <rect x="152" y="574" width="396" height="46" rx="5" fill="#181825" stroke="#f9e2af" stroke-width="1.5"/>
+  <text x="350" y="594" text-anchor="middle" font-size="12" fill="#f9e2af" font-weight="bold">db.job_summary(job_id)  →  "after"</text>
+  <text x="350" y="612" text-anchor="middle" font-size="10" fill="#a6adc8">total_images=N (rows kept!),  deleted_count=N  ✓</text>
+
+  <!-- Arrow -->
+  <line x1="350" y1="620" x2="350" y2="648" stroke="#585b70" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── ANALYSIS ACCESS ── -->
+  <rect x="116" y="648" width="468" height="52" rx="5" fill="#2a1e1e" stroke="#f38ba8" stroke-width="1.5"/>
+  <text x="350" y="668" text-anchor="middle" font-size="12" fill="#f38ba8" font-weight="bold">Analysis(job_id)[0][label]</text>
+  <text x="350" y="688" text-anchor="middle" font-size="10" fill="#a6adc8">→  raises ImageDeletedError  ✓  (metadata row still present in DB)</text>
+
+  <!-- Legend bar -->
+  <rect x="58" y="710" width="10" height="10" rx="2" fill="none" stroke="#cba6f7" stroke-width="1.5"/>
+  <text x="73" y="720" font-size="9" fill="#cba6f7">component</text>
+  <rect x="156" y="710" width="10" height="10" rx="2" fill="none" stroke="#a6e3a1" stroke-width="1.5"/>
+  <text x="171" y="720" font-size="9" fill="#a6e3a1">lifecycle</text>
+  <rect x="238" y="710" width="10" height="10" rx="2" fill="none" stroke="#f9e2af" stroke-width="1.5"/>
+  <text x="253" y="720" font-size="9" fill="#f9e2af">metadata op</text>
+  <rect x="346" y="710" width="10" height="10" rx="2" fill="none" stroke="#f38ba8" stroke-width="1.5"/>
+  <text x="361" y="720" font-size="9" fill="#f38ba8">deletion / error</text>
+</svg>
