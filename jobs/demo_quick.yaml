@@ -1,0 +1,28 @@
+# Quick demo — runs in ~10 seconds.
+# Three cameras, two jobs, one background job.
+# job0 uses cam0 + cam1; job1 uses cam2; background uses cam3.
+
+background_job:
+  cam3:
+    exposure_ms: 1
+    rate_fps: 2
+    num_frames: 20
+
+job0:
+  cam0:
+    exposure_ms: 5
+    rate_fps: 10
+    num_frames: 30
+    label: 'absorption'
+  cam1:
+    exposure_ms: 2
+    rate_fps: 10
+    num_frames: 30
+    label: 'reference'
+
+job1:
+  cam2:
+    exposure_ms: 1
+    rate_fps: 5
+    num_frames: 20
+    label: 'background'

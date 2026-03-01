@@ -1,0 +1,27 @@
+# Full example job file matching the spec.
+#
+# background_job runs continuously on cam4 at low frame rate.
+# job0 runs cam0 (absorption) and cam1 (reference) concurrently.
+#
+# Camera IDs must be unique per job; cameras can be reused across jobs
+# once a job completes and releases them.
+
+background_job:
+  cam4:
+    exposure_ms: 1
+    rate_fps: 1
+    num_frames: 10000
+
+job0:
+  cam0:
+    exposure_ms: 1
+    rate_fps: 10
+    roi: [[180, 300], [500, 1000]]
+    num_frames: 1000
+    label: 'absorption'
+  cam1:
+    exposure_ms: 10
+    rate_fps: 20
+    roi: [[180, 300], [500, 1000]]
+    num_frames: 2000
+    label: 'reference'

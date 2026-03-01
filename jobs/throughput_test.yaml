@@ -1,0 +1,55 @@
+# Throughput test — 10 cameras at 10 fps.
+# Each camera runs for 50 frames (~5 seconds).
+# Use this to benchmark the write pipeline.
+
+throughput_job:
+  cam0:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan0'
+  cam1:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan1'
+  cam2:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan2'
+  cam3:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan3'
+  cam4:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan4'
+  cam5:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan5'
+  cam6:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan6'
+  cam7:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan7'
+  cam8:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan8'
+  cam9:
+    exposure_ms: 1
+    rate_fps: 10
+    num_frames: 50
+    label: 'chan9'
