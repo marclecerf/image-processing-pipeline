@@ -47,6 +47,9 @@ from pipeline.acquisition.manager import AcquisitionManager
 
 SCRIPT_DIR = Path(__file__).parent
 
+# Default FakeCamera frame size: 640×480 Mono16 (uint16 = 2 bytes/pixel)
+BYTES_PER_FRAME = 640 * 480 * 2  # 614 400 bytes
+
 # ---------------------------------------------------------------------------
 # Benchmark helpers
 # ---------------------------------------------------------------------------
@@ -123,7 +126,7 @@ def plot_results(csv_path: Path, out_path: Path) -> None:
     throughput = np.array(
         [r["total_written"] / r["elapsed_s"] if r["elapsed_s"] > 0 else 0 for r in rows]
     )
-    total_possible = np.array([r["cameras"] * r["frames_per_camera"] for r in rows])
+    mb_per_s = throughput * BYTES_PER_FRAME / 1e6
     drop_pct = np.array(
         [
             (r["dropped"] / (r["total_written"] + r["dropped"])) * 100
@@ -140,20 +143,29 @@ def plot_results(csv_path: Path, out_path: Path) -> None:
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
     fig.subplots_adjust(hspace=0.08)
 
-    # --- Throughput ---
+    # --- Throughput (frames/s left axis, MB/s right axis) ---
     color_tput = "#2563eb"
     ax1.plot(xs, throughput, color=color_tput, linewidth=1.8, zorder=2)
     ax1.fill_between(xs, 0, throughput, color=color_tput, alpha=0.08, zorder=1)
-    ax1.set_ylabel("Throughput (frames / s)", fontsize=11)
+    ax1.set_ylabel("Throughput (frames / s)", fontsize=11, color=color_tput)
+    ax1.tick_params(axis="y", labelcolor=color_tput)
     ax1.grid(axis="y", color="#e5e7eb", linewidth=0.8)
     ax1.set_axisbelow(True)
-    ax1.spines[["top", "right"]].set_visible(False)
+    ax1.spines["top"].set_visible(False)
     ax1.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:.0f}"))
+
+    ax1r = ax1.twinx()
+    ax1r.set_ylim(np.array(ax1.get_ylim()) * BYTES_PER_FRAME / 1e6)
+    ax1r.set_ylabel("MB / s", fontsize=11, color=color_tput)
+    ax1r.tick_params(axis="y", labelcolor=color_tput)
+    ax1r.spines["top"].set_visible(False)
+    ax1r.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:.0f}"))
 
     # Mark the peak
     peak_idx = int(np.argmax(throughput))
+    peak_mb = mb_per_s[peak_idx]
     ax1.annotate(
-        f"peak {throughput[peak_idx]:.0f} fps\n@ {xs[peak_idx]} thread{'s' if xs[peak_idx] != 1 else ''}",
+        f"peak {throughput[peak_idx]:.0f} fps  ({peak_mb:.0f} MB/s)\n@ {xs[peak_idx]} thread{'s' if xs[peak_idx] != 1 else ''}",
         xy=(xs[peak_idx], throughput[peak_idx]),
         xytext=(xs[peak_idx] + max(1, len(xs) // 10), throughput[peak_idx] * 0.92),
         fontsize=9,
@@ -202,12 +214,12 @@ def main() -> None:
     parser.add_argument("--start", type=int, default=1, metavar="N", help="First thread count (default 1)")
     parser.add_argument("--end", type=int, default=100, metavar="N", help="Last thread count (default 100)")
     parser.add_argument("--cameras", type=int, default=10, metavar="N", help="Number of cameras (default 10)")
-    parser.add_argument("--frames", type=int, default=20, metavar="N", help="Frames per camera (default 20)")
-    parser.add_argument("--fps", type=float, default=10.0, metavar="N", help="Capture rate fps (default 10)")
+    parser.add_argument("--frames", type=int, default=200, metavar="N", help="Frames per camera (default 20)")
+    parser.add_argument("--fps", type=float, default=100., metavar="N", help="Capture rate fps (default 10)")
     parser.add_argument(
         "--queue-size",
         type=int,
-        default=2000,
+        default=5000,
         metavar="N",
         help="Write-queue capacity (default 2000)",
     )
@@ -271,8 +283,9 @@ def main() -> None:
                     data_dir=data_dir,
                 )
                 fps_measured = written / elapsed if elapsed > 0 else 0
+                mb_per_s = written * BYTES_PER_FRAME / elapsed / 1e6 if elapsed > 0 else 0
                 drop_str = f"  dropped={dropped}" if dropped else ""
-                print(f"{written:5d} written in {elapsed:5.2f}s  ({fps_measured:.1f} fps){drop_str}")
+                print(f"{written:5d} written in {elapsed:5.2f}s  ({fps_measured:.1f} fps, {mb_per_s:.1f} MB/s){drop_str}")
                 writer.writerow(
                     [num_writers, args.cameras, args.frames, args.fps, written, dropped, f"{elapsed:.4f}"]
                 )
