@@ -163,6 +163,23 @@ class TestLRUDiskCache:
         # The file exists on disk; size budget should reflect it
         assert cache2.size_bytes > 0
 
+    def test_size_bound_under_repeat_access(self, tmp_path):
+        """Cache size stays within its limit when the same keys are read repeatedly."""
+        # ~9 KB limit; each array is 4 KB, so the cache holds at most 2 items
+        cache = LRUDiskCache(tmp_path / "cache", max_size_mb=0.009)
+        data = np.zeros(1024, dtype=np.float32)  # 4 KB
+
+        cache.put("a", data)
+        cache.put("b", data)
+
+        limit = int(0.009 * 1024 * 1024)
+        for _ in range(50):
+            cache.get("a")
+            cache.get("b")
+            assert cache.size_bytes <= limit, (
+                f"Cache exceeded limit after repeated reads: {cache.size_bytes} > {limit}"
+            )
+
     def test_concurrent_access(self, tmp_path):
         """Cache is thread-safe under concurrent get/put."""
         import threading
@@ -234,3 +251,38 @@ class TestAnalysisWithCache:
 
         # Cache should not exceed its limit
         assert job._cache.size_bytes <= int(1.0 * 1024 * 1024)
+
+    def test_size_bound_under_repeat_access(self, db, backend, storage_root, db_path, tmp_path):
+        """Cache does not grow beyond its limit when the same frames are accessed in repeated cycles."""
+        db.register_job("job0")
+        for i in range(5):
+            data = np.zeros((480, 640), dtype=np.uint16)  # ~600 KB each
+            logical = f"job0/{i:06d}/absorption.npy"
+            backend.store(logical, data)
+            db.insert_image(
+                ImageRecord(
+                    job_id="job0", camera_id="cam0", label="absorption",
+                    iteration=i, timestamp_ns=time.time_ns(),
+                    exposure_ms=1, gain=0, rate_fps=10,
+                    pixel_format="Mono16", width=640, height=480,
+                    storage_path=logical,
+                )
+            )
+        db.complete_job("job0")
+
+        job = Analysis(
+            "job0",
+            storage_root=storage_root,
+            db_path=db_path,
+            cache_root=tmp_path / "cache",
+            cache_size_mb=1.0,  # tight: ~1 MB fits at most 1 frame (~600 KB)
+        )
+        limit = int(1.0 * 1024 * 1024)
+
+        # Cycle through the same 5 frames 5 times; size must stay bounded throughout
+        for _ in range(5):
+            for i in range(5):
+                job[i]["absorption"]
+            assert job._cache.size_bytes <= limit, (
+                f"Cache exceeded limit after repeated cycle: {job._cache.size_bytes} > {limit}"
+            )
