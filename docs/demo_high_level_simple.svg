@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900"
+     font-family="'Segoe UI', Arial, sans-serif">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#374151"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="900" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="800" y="50" text-anchor="middle"
+        font-size="34" font-weight="bold" fill="#111827">
+    Image Storage Pipeline · demo.py Architecture
+  </text>
+  <line x1="60" y1="64" x2="1540" y2="64" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ROW 1  — Config + Orchestration                 -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 1 · YAML Job Config -->
+  <rect x="40" y="82" width="290" height="80" rx="10"
+        fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="185" y="132" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#5b21b6">YAML Job Config</text>
+
+  <!-- 2 · Acquisition Manager -->
+  <rect x="490" y="82" width="620" height="80" rx="10"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="800" y="132" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#1d4ed8">Acquisition Manager</text>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ROW 2  — Camera Threads                         -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 3 · Camera Threads -->
+  <rect x="180" y="228" width="1240" height="80" rx="10"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="800" y="278" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#1d4ed8">Camera Threads  (N×)</text>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ROW 3  — Write Queue                            -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 4 · Write Queue -->
+  <rect x="255" y="376" width="1090" height="80" rx="10"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="800" y="426" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#1d4ed8">Write Queue</text>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ROW 4  — Writer Thread Pool                     -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 5 · Writer Thread Pool -->
+  <rect x="80" y="524" width="1440" height="80" rx="10"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="800" y="574" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#1d4ed8">Writer Thread Pool  (4–8 workers)</text>
+
+  <!-- Storage layer label -->
+  <text x="800" y="632" text-anchor="middle"
+        font-size="15" fill="#9ca3af" font-style="italic">— Storage Layer —</text>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ROW 5  — Storage                                -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 6 · Local Storage Backend -->
+  <rect x="40" y="648" width="700" height="80" rx="10"
+        fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+  <text x="390" y="698" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#065f46">Local Storage Backend</text>
+
+  <!-- 7 · Metadata DB -->
+  <rect x="860" y="648" width="700" height="80" rx="10"
+        fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+  <text x="1210" y="698" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#065f46">Metadata DB</text>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ROW 6  — Downstream APIs                        -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 8 · Analysis API -->
+  <rect x="40" y="800" width="700" height="80" rx="10"
+        fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text x="390" y="850" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#92400e">Analysis API</text>
+
+  <!-- 9 · Lifecycle Policy -->
+  <rect x="860" y="800" width="700" height="80" rx="10"
+        fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+  <text x="1210" y="850" text-anchor="middle"
+        font-size="28" font-weight="bold" fill="#831843">Lifecycle Policy</text>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!--  ARROWS                                          -->
+  <!-- ══════════════════════════════════════════════════ -->
+
+  <!-- 1 · YAML → Acquisition Manager -->
+  <line x1="330" y1="122" x2="488" y2="122"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- 2 · Acquisition Manager → Camera Threads -->
+  <line x1="800" y1="162" x2="800" y2="226"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- 3 · Camera Threads → Write Queue  [label: numpy frames] -->
+  <line x1="800" y1="308" x2="800" y2="374"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+  <rect x="818" y="323" width="148" height="24" fill="#ffffff" rx="4"/>
+  <text x="892" y="340" font-size="17" fill="#6b7280">numpy frames</text>
+
+  <!-- 4 · Write Queue → Writer Thread Pool -->
+  <line x1="800" y1="456" x2="800" y2="522"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- 5a · Writer Pool → Local Storage -->
+  <line x1="510" y1="604" x2="394" y2="646"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- 5b · Writer Pool → Metadata DB -->
+  <line x1="1090" y1="604" x2="1208" y2="646"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- 6 · Local Storage → Analysis API -->
+  <line x1="390" y1="728" x2="390" y2="798"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- 7 · Metadata DB → Analysis API  [dashed — queries paths] -->
+  <line x1="860" y1="686" x2="742" y2="806"
+        stroke="#9ca3af" stroke-width="2.5" stroke-dasharray="10,6"
+        marker-end="url(#arr-gray)"/>
+  <rect x="733" y="730" width="162" height="24" fill="#ffffff" rx="4"/>
+  <text x="814" y="747" text-anchor="middle"
+        font-size="17" fill="#9ca3af">queries metadata</text>
+
+  <!-- 8 · Metadata DB → Lifecycle Policy -->
+  <line x1="1210" y1="728" x2="1210" y2="798"
+        stroke="#374151" stroke-width="3" marker-end="url(#arr)"/>
+
+</svg>

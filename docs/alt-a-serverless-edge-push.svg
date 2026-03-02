@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" width="1100" height="700"
+     font-family="'Segoe UI', Arial, sans-serif">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#374151"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#db2777"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1100" height="700" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="550" y="40" text-anchor="middle"
+        font-size="22" font-weight="bold" fill="#111827">
+    Alternative A · Serverless Edge-Push Architecture
+  </text>
+  <line x1="40" y1="52" x2="1060" y2="52" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--  BAND 1: Acquisition Nodes                           -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <rect x="30" y="64" width="1040" height="112" rx="10"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="550" y="82" text-anchor="middle"
+        font-size="12" font-weight="bold" fill="#1e40af" letter-spacing="1">
+    ACQUISITION NODES  (many, co-located with cameras)
+  </text>
+
+  <!-- Camera -->
+  <rect x="50" y="90" width="165" height="78" rx="8"
+        fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="132" y="113" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">GigE / GenICam</text>
+  <text x="132" y="131" text-anchor="middle" font-size="12" fill="#2563eb">Camera Hardware</text>
+  <text x="132" y="149" text-anchor="middle" font-size="11" fill="#6b7280">DMA buffer · real sensor</text>
+
+  <!-- Arrow cam → agent -->
+  <line x1="215" y1="129" x2="260" y2="129"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Acquisition Agent -->
+  <rect x="262" y="90" width="265" height="78" rx="8"
+        fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="394" y="113" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">Acquisition Agent</text>
+  <text x="394" y="131" text-anchor="middle" font-size="12" fill="#2563eb">CameraBase ABC (unchanged)</text>
+  <text x="394" y="149" text-anchor="middle" font-size="11" fill="#6b7280">NVMe ring buffer · backpressure</text>
+
+  <!-- Arrow agent → S3 PUT -->
+  <line x1="527" y1="129" x2="573" y2="129"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- S3 Direct PUT -->
+  <rect x="575" y="90" width="270" height="78" rx="8"
+        fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="710" y="113" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">Direct S3 PUT</text>
+  <text x="710" y="131" text-anchor="middle" font-size="12" fill="#2563eb">presigned URL / IAM role</text>
+  <text x="710" y="149" text-anchor="middle" font-size="11" fill="#6b7280">multipart upload · TLS in transit</text>
+
+  <!-- Cloud boundary -->
+  <line x1="30" y1="194" x2="1070" y2="194"
+        stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="10,6"/>
+  <text x="550" y="207" text-anchor="middle"
+        font-size="11" fill="#9ca3af" font-style="italic">— Cloud Boundary —</text>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--  MIDDLE: S3 Object Store (left) + Event Chain (right) -->
+  <!-- ══════════════════════════════════════════════════════ -->
+
+  <!-- S3 Object Store -->
+  <rect x="30" y="214" width="400" height="178" rx="10"
+        fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="230" y="234" text-anchor="middle"
+        font-size="15" font-weight="bold" fill="#065f46">S3 / GCS Object Store</text>
+  <rect x="50" y="244" width="360" height="24" rx="4" fill="#a7f3d0" stroke="#059669" stroke-width="1"/>
+  <text x="230" y="261" text-anchor="middle" font-size="12" fill="#065f46">Standard  (hot: 0–7 days)</text>
+  <rect x="50" y="272" width="360" height="24" rx="4" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="230" y="289" text-anchor="middle" font-size="12" fill="#065f46">Standard-IA  (warm: 7–30 days)</text>
+  <rect x="50" y="300" width="360" height="24" rx="4" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="230" y="317" text-anchor="middle" font-size="12" fill="#065f46">Glacier / Coldline  (archive: 30+ days)</text>
+  <text x="230" y="344" text-anchor="middle" font-size="11" fill="#6b7280">Intelligent-Tiering moves objects automatically</text>
+  <text x="230" y="362" text-anchor="middle" font-size="11" fill="#6b7280">{job_id}/{iter:06d}/{label}.npy  →  S3 object key</text>
+
+  <!-- S3 Event Notification -->
+  <rect x="452" y="214" width="188" height="74" rx="8"
+        fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="546" y="238" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">S3 Event</text>
+  <text x="546" y="256" text-anchor="middle" font-size="13" fill="#b45309">Notification</text>
+  <text x="546" y="274" text-anchor="middle" font-size="11" fill="#6b7280">triggers on object PUT</text>
+
+  <!-- SQS -->
+  <rect x="652" y="214" width="186" height="74" rx="8"
+        fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="745" y="238" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">SQS / Pub-Sub</text>
+  <text x="745" y="256" text-anchor="middle" font-size="12" fill="#b45309">Message Queue</text>
+  <text x="745" y="274" text-anchor="middle" font-size="11" fill="#6b7280">durable · at-least-once</text>
+
+  <!-- Lambda -->
+  <rect x="850" y="214" width="220" height="74" rx="8"
+        fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="960" y="238" text-anchor="middle" font-size="14" font-weight="bold" fill="#831843">Lambda</text>
+  <text x="960" y="256" text-anchor="middle" font-size="12" fill="#be185d">Cloud Function</text>
+  <text x="960" y="274" text-anchor="middle" font-size="11" fill="#6b7280">writes metadata row</text>
+
+  <!-- DynamoDB / Aurora Serverless -->
+  <rect x="452" y="306" width="618" height="86" rx="8"
+        fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="761" y="330" text-anchor="middle" font-size="15" font-weight="bold" fill="#831843">DynamoDB / Aurora Serverless</text>
+  <text x="761" y="350" text-anchor="middle" font-size="12" fill="#be185d">auto-scales · replaces SQLite MetadataDB · no provisioning</text>
+  <text x="761" y="370" text-anchor="middle" font-size="11" fill="#6b7280">same schema: jobs + images tables · GSI on job_id + iteration</text>
+
+  <!-- Middle-layer arrows -->
+  <!-- S3 OS → S3 Event -->
+  <line x1="430" y1="251" x2="450" y2="251"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- S3 Event → SQS -->
+  <line x1="640" y1="251" x2="650" y2="251"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- SQS → Lambda -->
+  <line x1="838" y1="251" x2="848" y2="251"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- Lambda → DynamoDB -->
+  <line x1="960" y1="288" x2="960" y2="304"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- S3 PUT (Band1) → S3 Object Store (Middle) -->
+  <path d="M710,168 L710,190 L230,190 L230,212"
+        stroke="#374151" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <rect x="420" y="182" width="112" height="16" fill="#ffffff" rx="3"/>
+  <text x="476" y="194" text-anchor="middle" font-size="11" fill="#6b7280">frame data (bytes)</text>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--  BAND 3: Analysis / Query Layer                      -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <rect x="30" y="408" width="1040" height="148" rx="10"
+        fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="550" y="426" text-anchor="middle"
+        font-size="12" font-weight="bold" fill="#92400e" letter-spacing="1">
+    ANALYSIS / QUERY LAYER
+  </text>
+
+  <!-- Analysis API -->
+  <rect x="50" y="434" width="240" height="110" rx="8"
+        fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="170" y="456" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">Analysis API</text>
+  <text x="170" y="474" text-anchor="middle" font-size="12" fill="#b45309">unchanged interface</text>
+  <text x="170" y="492" text-anchor="middle" font-size="11" fill="#6b7280">job[iter]["label"] → np.ndarray</text>
+  <text x="170" y="510" text-anchor="middle" font-size="11" fill="#6b7280">backend_name selects path</text>
+  <text x="170" y="528" text-anchor="middle" font-size="11" fill="#6b7280">ImageDeletedError preserved</text>
+
+  <!-- CloudFront CDN -->
+  <rect x="316" y="434" width="224" height="110" rx="8"
+        fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="428" y="456" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">CloudFront CDN</text>
+  <text x="428" y="474" text-anchor="middle" font-size="12" fill="#b45309">Global read cache</text>
+  <text x="428" y="492" text-anchor="middle" font-size="11" fill="#6b7280">replaces LRUDiskCache</text>
+  <text x="428" y="510" text-anchor="middle" font-size="11" fill="#6b7280">edge PoP near analysis nodes</text>
+  <text x="428" y="528" text-anchor="middle" font-size="11" fill="#6b7280">TTL-based expiry</text>
+
+  <!-- DynamoDB Queries -->
+  <rect x="566" y="434" width="234" height="110" rx="8"
+        fill="#fce7f3" stroke="#db2777" stroke-width="1.5"/>
+  <text x="683" y="456" text-anchor="middle" font-size="14" font-weight="bold" fill="#831843">Metadata Queries</text>
+  <text x="683" y="474" text-anchor="middle" font-size="12" fill="#be185d">DynamoDB / Aurora</text>
+  <text x="683" y="492" text-anchor="middle" font-size="11" fill="#6b7280">single-digit ms reads</text>
+  <text x="683" y="510" text-anchor="middle" font-size="11" fill="#6b7280">GSI on job_id + iteration</text>
+  <text x="683" y="528" text-anchor="middle" font-size="11" fill="#6b7280">is_deleted flag preserved</text>
+
+  <!-- S3 Lifecycle -->
+  <rect x="826" y="434" width="224" height="110" rx="8"
+        fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="938" y="456" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">S3 Lifecycle Rules</text>
+  <text x="938" y="474" text-anchor="middle" font-size="12" fill="#b45309">no custom code needed</text>
+  <text x="938" y="492" text-anchor="middle" font-size="11" fill="#6b7280">expiry by bucket prefix policy</text>
+  <text x="938" y="510" text-anchor="middle" font-size="11" fill="#6b7280">replaces LifecyclePolicy class</text>
+  <text x="938" y="528" text-anchor="middle" font-size="11" fill="#6b7280">works with Intelligent-Tiering</text>
+
+  <!-- Horizontal arrows in Band 3 -->
+  <line x1="290" y1="489" x2="314" y2="489"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="540" y1="489" x2="564" y2="489"
+        stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="800" y1="489" x2="824" y2="489"
+        stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr-gray)"/>
+
+  <!-- S3 OS → CloudFront (green dashed read path) -->
+  <path d="M230,392 L230,402 L428,402 L428,432"
+        stroke="#059669" stroke-width="1.5" stroke-dasharray="6,4"
+        fill="none" marker-end="url(#arr-green)"/>
+  <rect x="285" y="394" width="92" height="15" fill="#ffffff" rx="3"/>
+  <text x="331" y="406" text-anchor="middle" font-size="10" fill="#059669">S3 fetch / CDN</text>
+
+  <!-- DynamoDB → Metadata Queries (rose dashed) -->
+  <path d="M761,392 L761,402 L683,402 L683,432"
+        stroke="#db2777" stroke-width="1.5" stroke-dasharray="6,4"
+        fill="none" marker-end="url(#arr-rose)"/>
+  <rect x="694" y="394" width="82" height="15" fill="#ffffff" rx="3"/>
+  <text x="735" y="406" text-anchor="middle" font-size="10" fill="#db2777">metadata query</text>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--  NOTES                                               -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <rect x="30" y="568" width="1040" height="116" rx="8"
+        fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text x="50" y="590" font-size="13" font-weight="bold" fill="#374151">Key differences vs. Kafka broker architecture:</text>
+  <text x="50" y="610" font-size="12" fill="#6b7280">✦  No always-on message broker or ingestion cluster — scales to zero between jobs; pay per PUT and Lambda invocation</text>
+  <text x="50" y="628" font-size="12" fill="#6b7280">✦  S3 Intelligent-Tiering replaces LifecyclePolicy code — object movement to cheaper tiers is automatic and cost-optimised</text>
+  <text x="50" y="646" font-size="12" fill="#6b7280">✦  Trade-off: no replay capability; S3 PUT rate limit (~3,500/s per prefix) becomes a ceiling at extreme burst rates</text>
+  <text x="50" y="664" font-size="12" fill="#6b7280">✦  StorageBackend ABC is unchanged — S3StorageBackend stub in pipeline/storage/s3.py needs ~50 lines of boto3 to be production-ready</text>
+
+</svg>

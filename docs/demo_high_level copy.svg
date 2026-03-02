@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960" width="1280" height="960"
+     font-family="'Segoe UI', Arial, sans-serif">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#374151"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+
+  <!-- ── Canvas ── -->
+  <rect width="1280" height="960" fill="#ffffff"/>
+
+  <!-- ── Title ── -->
+  <text x="640" y="48" text-anchor="middle"
+        font-size="26" font-weight="bold" fill="#111827">
+    Image Storage Pipeline · demo.py Architecture
+  </text>
+  <line x1="60" y1="60" x2="1220" y2="60" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ROW 1  — Config + Orchestration               -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 1 · YAML Job Config -->
+  <rect x="35" y="76" width="250" height="88" rx="9"
+        fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="160" y="110" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#5b21b6">YAML Job Config</text>
+  <text x="160" y="136" text-anchor="middle"
+        font-size="15" fill="#7c3aed">demo_quick.yaml</text>
+
+  <!-- 2 · Acquisition Manager -->
+  <rect x="360" y="76" width="560" height="88" rx="9"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="640" y="110" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#1d4ed8">Acquisition Manager</text>
+  <text x="640" y="136" text-anchor="middle"
+        font-size="15" fill="#2563eb">from_yaml()  ·  run_all()  ·  orchestrates all jobs and cameras</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ROW 2  — Camera Threads                       -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 3 · Camera Threads -->
+  <rect x="180" y="224" width="920" height="88" rx="9"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="640" y="258" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#1d4ed8">Camera Threads  (N×)</text>
+  <text x="640" y="284" text-anchor="middle"
+        font-size="15" fill="#2563eb">FakeCamera  ·  numpy uint16 arrays  ·  configurable fps per thread</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ROW 3  — Write Queue                          -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 4 · Write Queue -->
+  <rect x="215" y="368" width="850" height="88" rx="9"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="640" y="402" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#1d4ed8">Write Queue</text>
+  <text x="640" y="428" text-anchor="middle"
+        font-size="15" fill="#2563eb">Bounded FIFO  ·  drops frames on overflow  ·  tracks written / dropped stats</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ROW 4  — Writer Thread Pool                   -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 5 · Writer Thread Pool -->
+  <rect x="80" y="510" width="1120" height="88" rx="9"
+        fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="640" y="544" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#1d4ed8">Writer Thread Pool  (4–8 workers)</text>
+  <text x="640" y="570" text-anchor="middle"
+        font-size="15" fill="#2563eb">Atomic temp-file writes  ·  np.save() to .npy  ·  one worker per queued frame</text>
+
+  <!-- Storage layer divider -->
+  <text x="640" y="624" text-anchor="middle"
+        font-size="13" fill="#9ca3af" font-style="italic">— Storage Layer —</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ROW 5  — Storage                              -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 6 · Local Storage Backend -->
+  <rect x="35" y="636" width="555" height="118" rx="9"
+        fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="312" y="672" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#065f46">Local Storage Backend</text>
+  <text x="312" y="698" text-anchor="middle"
+        font-size="15" fill="#059669">.npy files on local disk</text>
+  <text x="312" y="722" text-anchor="middle"
+        font-size="13" fill="#6b7280">{job_id} / {iter:06d} / {label}.npy</text>
+
+  <!-- 7 · Metadata DB -->
+  <rect x="690" y="636" width="555" height="118" rx="9"
+        fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="967" y="672" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#065f46">Metadata DB</text>
+  <text x="967" y="698" text-anchor="middle"
+        font-size="15" fill="#059669">SQLite · WAL mode</text>
+  <text x="967" y="722" text-anchor="middle"
+        font-size="13" fill="#6b7280">paths  ·  timestamps  ·  job stats</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ROW 6  — Downstream APIs                      -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 8 · Analysis API -->
+  <rect x="35" y="820" width="555" height="118" rx="9"
+        fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="312" y="856" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#92400e">Analysis API</text>
+  <text x="312" y="882" text-anchor="middle"
+        font-size="15" fill="#b45309">job[iteration][label]  →  numpy array</text>
+  <text x="312" y="906" text-anchor="middle"
+        font-size="13" fill="#6b7280">LRU disk cache  ·  50 MB</text>
+
+  <!-- 9 · Lifecycle Policy -->
+  <rect x="690" y="820" width="555" height="118" rx="9"
+        fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="967" y="856" text-anchor="middle"
+        font-size="20" font-weight="bold" fill="#831843">Lifecycle Policy</text>
+  <text x="967" y="882" text-anchor="middle"
+        font-size="15" fill="#be185d">Deletes expired .npy files</text>
+  <text x="967" y="906" text-anchor="middle"
+        font-size="13" fill="#6b7280">Metadata rows preserved in DB</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!--  ARROWS                                        -->
+  <!-- ════════════════════════════════════════════════ -->
+
+  <!-- 1 · YAML → Acquisition Manager -->
+  <line x1="285" y1="120" x2="358" y2="120"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 2 · Acquisition Manager → Camera Threads -->
+  <line x1="640" y1="164" x2="640" y2="222"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 3 · Camera Threads → Write Queue  [label: numpy frames] -->
+  <line x1="640" y1="312" x2="640" y2="366"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="656" y="325" width="120" height="20" fill="#ffffff" rx="3"/>
+  <text x="716" y="339" font-size="13" fill="#6b7280">numpy frames</text>
+
+  <!-- 4 · Write Queue → Writer Thread Pool -->
+  <line x1="640" y1="456" x2="640" y2="508"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 5a · Writer Pool → Local Storage -->
+  <line x1="430" y1="598" x2="318" y2="634"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 5b · Writer Pool → Metadata DB -->
+  <line x1="852" y1="598" x2="962" y2="634"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 6 · Local Storage → Analysis API -->
+  <line x1="312" y1="754" x2="312" y2="818"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 7 · Metadata DB → Analysis API  [dashed — queries paths] -->
+  <line x1="690" y1="694" x2="592" y2="836"
+        stroke="#9ca3af" stroke-width="2" stroke-dasharray="8,5"
+        marker-end="url(#arr-gray)"/>
+  <rect x="576" y="750" width="148" height="20" fill="#ffffff" rx="3"/>
+  <text x="650" y="764" text-anchor="middle"
+        font-size="13" fill="#9ca3af">queries metadata</text>
+
+  <!-- 8 · Metadata DB → Lifecycle Policy -->
+  <line x1="967" y1="754" x2="967" y2="818"
+        stroke="#374151" stroke-width="2.5" marker-end="url(#arr)"/>
+
+</svg>
