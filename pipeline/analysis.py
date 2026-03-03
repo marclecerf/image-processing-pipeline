@@ -293,10 +293,29 @@ class IterationAccessor:
         try:
             data = backend.retrieve(rec.storage_path)
         except FileNotFoundError as exc:
-            raise ImageUnavailableError(
-                f"Image file missing for job={self._job_id!r} "
-                f"iteration={self._iteration} label={label!r}: {exc}"
-            ) from exc
+            # A concurrent offload may have moved the file between the DB read
+            # above (step 2) and this retrieve call (step 4 in the offload
+            # sequence deletes from primary *after* step 3 updates backend_name).
+            # Re-read the record once so we pick up the new backend_name and
+            # retry before giving up.
+            rec = self._db.get_image(self._job_id, self._iteration, label)
+            if rec is None or rec.is_deleted:
+                raise ImageUnavailableError(
+                    f"Image file missing for job={self._job_id!r} "
+                    f"iteration={self._iteration} label={label!r}: {exc}"
+                ) from exc
+            backend = self._backends.get(rec.backend_name)
+            if backend is None:
+                raise ImageUnavailableError(
+                    f"Backend {rec.backend_name!r} not configured for this Analysis instance"
+                )
+            try:
+                data = backend.retrieve(rec.storage_path)
+            except (FileNotFoundError, NotImplementedError) as exc2:
+                raise ImageUnavailableError(
+                    f"Image file missing for job={self._job_id!r} "
+                    f"iteration={self._iteration} label={label!r}: {exc2}"
+                ) from exc2
         except NotImplementedError as exc:
             raise ImageUnavailableError(
                 f"Backend {rec.backend_name!r} is not yet implemented: {exc}"
