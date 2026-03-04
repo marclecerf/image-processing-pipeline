@@ -165,7 +165,7 @@ class AnalysisGUI(tk.Frame):
         tk.Label(
             self, textvariable=self._status_var,
             bg=_BG_MID, fg=_TEXT_DIM,
-            anchor="w", font=("Courier", 9), padx=8, pady=3,
+            anchor="w", font=("Courier", 14), padx=8, pady=3,
         ).pack(fill="x", side="bottom")
 
         # Thin red line above status bar
@@ -188,7 +188,7 @@ class AnalysisGUI(tk.Frame):
         tk.Label(
             hdr, text="Image Pipeline Viewer",
             bg="#FFFFFF", fg=_TEXT_DIM,
-            font=("Helvetica", 11),
+            font=("Helvetica", 14),
         ).pack(side="left", padx=(16, 0))
 
     def _build_toolbar(self):
@@ -198,7 +198,7 @@ class AnalysisGUI(tk.Frame):
 
         def lbl(text):
             return tk.Label(bar, text=text, bg=_BG_MID, fg=_TEXT_DIM,
-                            font=("TkDefaultFont", 9))
+                            font=("TkDefaultFont", 14))
 
         def entry(var, w=26):
             return tk.Entry(
@@ -231,14 +231,14 @@ class AnalysisGUI(tk.Frame):
             bg=_ACCENT, fg="#FFFFFF",
             activebackground=_ACCENT_HO, activeforeground="#FFFFFF",
             relief="flat", padx=14, pady=3,
-            font=("TkDefaultFont", 9, "bold"), cursor="hand2",
+            font=("TkDefaultFont", 14, "bold"), cursor="hand2",
         ).grid(row=0, column=6)
 
     def _section_label(self, parent: tk.Frame, text: str):
         tk.Label(
             parent, text=text.upper(),
             bg=_BG_MID, fg=_ACCENT,
-            font=("TkDefaultFont", 8, "bold"),
+            font=("TkDefaultFont", 14, "bold"),
             padx=8, pady=6,
         ).pack(anchor="w")
 
@@ -251,7 +251,7 @@ class AnalysisGUI(tk.Frame):
                 activestyle="none",
                 relief="flat", highlightthickness=1,
                 highlightbackground=_BORDER, highlightcolor=_ACCENT,
-                font=("Courier", 9),
+                font=("Courier", 14),
             )
             sb = tk.Scrollbar(frame, orient="vertical", command=lb.yview,
                               bg=_BG_MID, troughcolor=_BG_WIDGET,
@@ -272,7 +272,7 @@ class AnalysisGUI(tk.Frame):
         self._section_label(parent, "Summary")
         self._summary_txt = tk.Text(
             parent, height=7, state="disabled", wrap="none",
-            font=("Courier", 9),
+            font=("Courier", 14),
             bg="#000000", fg=_TEXT,
             insertbackground=_TEXT,
             relief="flat", padx=8, pady=4,
@@ -303,13 +303,13 @@ class AnalysisGUI(tk.Frame):
             bg=_ACCENT, fg="#FFFFFF",
             activebackground=_ACCENT_HO, activeforeground="#FFFFFF",
             relief="flat", padx=10, pady=3,
-            font=("TkDefaultFont", 9, "bold"), cursor="hand2",
+            font=("TkDefaultFont", 14, "bold"), cursor="hand2",
         ).pack(side="left")
         self._refresh_time_var = tk.StringVar(value="")
         tk.Label(
             bf, textvariable=self._refresh_time_var,
             bg=_BG_MID, fg=_TEXT_DIM,
-            font=("TkDefaultFont", 8),
+            font=("TkDefaultFont", 14),
         ).pack(side="right")
 
     def _build_right(self, parent: tk.Frame):
@@ -333,12 +333,12 @@ class AnalysisGUI(tk.Frame):
         tk.Label(
             meta_hdr, text="METADATA",
             bg=_BG_MID, fg=_ACCENT,
-            font=("TkDefaultFont", 8, "bold"), padx=8,
+            font=("TkDefaultFont", 14, "bold"), padx=8,
         ).pack(side="left")
 
         self._meta_txt = tk.Text(
             parent, height=9, state="disabled",
-            font=("Courier", 9),
+            font=("Courier", 14),
             bg="#000000", fg=_TEXT,
             insertbackground=_TEXT,
             relief="flat", padx=8, pady=4, wrap="none",
@@ -592,7 +592,7 @@ class AnalysisGUI(tk.Frame):
             self._ax.imshow(display, interpolation="nearest")
         self._ax.set_title(
             f"{self._selected_job} · iter {self._selected_iteration} · {label}",
-            color=_ACCENT, fontsize=9, fontweight="bold",
+            color=_ACCENT, fontsize=14, fontweight="bold",
         )
         self._ax.axis("off")
         self._fig.tight_layout(pad=0.5)
