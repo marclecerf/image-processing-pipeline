@@ -121,7 +121,7 @@ def main() -> None:
 
     # -- 2. Lifecycle runner (shares manager's DB + backend) --------------
     retention_days = _RETENTION_MINUTES / (24 * 60)
-    cold_backend = LocalStorageBackend(cold_dir)
+    cold_backend = LocalStorageBackend(cold_dir / "images")
     policy = LifecyclePolicy(
         retention_days=retention_days,
         primary_backend=manager.backend,
