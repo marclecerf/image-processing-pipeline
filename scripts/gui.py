@@ -17,7 +17,7 @@ import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox
-from typing import Optional
+from typing import Optional, Mapping
 
 import numpy as np
 from PIL import Image, ImageTk
@@ -30,6 +30,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
 from pipeline import Analysis
+from pipeline.storage import StorageBackend
 from pipeline.analysis import (
     ImageDeletedError,
     ImageUnavailableError,
@@ -106,7 +107,7 @@ def _load_logo(height: int = _LOGO_H) -> Optional[ImageTk.PhotoImage]:
 class AnalysisGUI(tk.Frame):
     REFRESH_MS = 3000
 
-    def __init__(self, master: tk.Tk, data_dir: Optional[Path] = None):
+    def __init__(self, master: tk.Tk, data_dir: Optional[Path] = None, extra_backends: Optional[Mapping[str, StorageBackend]] = None):
         super().__init__(master, bg=_BG)
         self.master = master
         self.master.title("Logiqal — Image Pipeline Viewer")
@@ -116,6 +117,7 @@ class AnalysisGUI(tk.Frame):
         self._db_path: Optional[Path] = None
         self._storage_root: Optional[Path] = None
         self._analysis: Optional[Analysis] = None
+        self._extra_backends = extra_backends
 
         self._selected_job: Optional[str] = None
         self._selected_iteration: Optional[int] = None
@@ -482,6 +484,7 @@ class AnalysisGUI(tk.Frame):
                 storage_root=storage_root / "images",
                 db_path=self._db_path,
                 cache_size_mb=200,
+                extra_backends=self._extra_backends,
             )
         except JobNotFoundError:
             self._status(f"Job not found: {job_id}")
