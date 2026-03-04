@@ -39,7 +39,7 @@ import threading
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Mapping
 
 import numpy as np
 
@@ -362,7 +362,7 @@ class Analysis:
         db_path: Optional[str | Path] = None,
         cache_root: Optional[str | Path] = None,
         cache_size_mb: float = 500.0,
-        extra_backends: Optional[dict[str, StorageBackend]] = None,
+        extra_backends: Optional[Mapping[str, StorageBackend]] = None,
     ) -> None:
         self._job_id = job_id
         storage_root = Path(storage_root)

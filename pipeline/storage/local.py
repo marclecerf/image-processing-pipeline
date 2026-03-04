@@ -31,9 +31,10 @@ from pipeline.storage.backend import StorageBackend
 class LocalStorageBackend(StorageBackend):
     """Filesystem backend using NumPy .npy files."""
 
-    def __init__(self, storage_root: str | Path) -> None:
+    def __init__(self, storage_root: str | Path, name="local") -> None:
         self._root = Path(storage_root)
         self._root.mkdir(parents=True, exist_ok=True)
+        self.name = name
 
     # ------------------------------------------------------------------
     # StorageBackend implementation
@@ -70,7 +71,7 @@ class LocalStorageBackend(StorageBackend):
         return self._physical(logical_path).exists()
 
     def backend_name(self) -> str:
-        return "local"
+        return self.name
 
     # ------------------------------------------------------------------
     # Helpers
