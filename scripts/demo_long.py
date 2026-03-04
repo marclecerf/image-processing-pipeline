@@ -32,6 +32,7 @@ matplotlib.use("TkAgg")  # must be set before any other matplotlib import
 
 from pipeline.acquisition.manager import AcquisitionManager
 from pipeline.lifecycle.policy import BackgroundLifecycleRunner, LifecyclePolicy
+from pipeline.storage.local import LocalStorageBackend
 from gui import AnalysisGUI
 
 logging.basicConfig(
@@ -77,25 +78,36 @@ def main() -> None:
         metavar="DIR",
         help="Directory for images and metadata.db",
     )
+    parser.add_argument(
+        "--cold-dir",
+        type=Path,
+        default=Path("data/demo_long_cold"),
+        metavar="DIR",
+        help="Directory for cold-storage offloaded images",
+    )
     args = parser.parse_args()
 
     data_dir: Path = args.data_dir
+    cold_dir: Path = args.cold_dir
 
-    if data_dir.exists():
-        answer = input(f"Clear existing data directory '{data_dir}'? [y/N] ").strip().lower()
-        if answer == "y":
-            shutil.rmtree(data_dir)
-            logger.info("Cleared %s", data_dir.resolve())
-        else:
-            logger.info("Keeping existing data directory.")
+    for label, d in [("data", data_dir), ("cold", cold_dir)]:
+        if d.exists():
+            answer = input(f"Clear existing {label} directory '{d}'? [y/N] ").strip().lower()
+            if answer == "y":
+                shutil.rmtree(d)
+                logger.info("Cleared %s", d.resolve())
+            else:
+                logger.info("Keeping existing %s directory.", label)
 
     data_dir.mkdir(parents=True, exist_ok=True)
+    cold_dir.mkdir(parents=True, exist_ok=True)
     storage_root = data_dir / "images"
     db_path = data_dir / "metadata.db"
 
     logger.info("data dir       : %s", data_dir.resolve())
     logger.info("storage root   : %s", storage_root.resolve())
     logger.info("database       : %s", db_path.resolve())
+    logger.info("cold dir       : %s", cold_dir.resolve())
     logger.info("retention      : %d minute(s)", _RETENTION_MINUTES)
     logger.info("lifecycle int  : %d s", _LIFECYCLE_INTERVAL_S)
 
@@ -109,9 +121,11 @@ def main() -> None:
 
     # -- 2. Lifecycle runner (shares manager's DB + backend) --------------
     retention_days = _RETENTION_MINUTES / (24 * 60)
+    cold_backend = LocalStorageBackend(cold_dir)
     policy = LifecyclePolicy(
         retention_days=retention_days,
         primary_backend=manager.backend,
+        cold_backend=cold_backend,
     )
     lifecycle_runner = BackgroundLifecycleRunner(
         policy,
