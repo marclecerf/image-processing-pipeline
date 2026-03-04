@@ -43,8 +43,8 @@ logging.basicConfig(
 logger = logging.getLogger("run_demo")
 
 _YAML = Path(__file__).parent.parent / "jobs" / "demo_long.yaml"
-_RETENTION_MINUTES = 0.5
-_LIFECYCLE_INTERVAL_S = 30
+_RETENTION_MINUTES = 5/60
+_LIFECYCLE_INTERVAL_S = 5
 
 
 # ---------------------------------------------------------------------------
@@ -121,7 +121,7 @@ def main() -> None:
 
     # -- 2. Lifecycle runner (shares manager's DB + backend) --------------
     retention_days = _RETENTION_MINUTES / (24 * 60)
-    cold_backend = LocalStorageBackend(cold_dir / "images")
+    cold_backend = LocalStorageBackend(cold_dir, name="cold_local")
     policy = LifecyclePolicy(
         retention_days=retention_days,
         primary_backend=manager.backend,
@@ -160,7 +160,8 @@ def main() -> None:
 
     root.protocol("WM_DELETE_WINDOW", _on_close)
 
-    AnalysisGUI(root, data_dir=data_dir)
+    extra_backends = {"cold_local": cold_backend}
+    AnalysisGUI(root, data_dir=data_dir, extra_backends=extra_backends)
     root.mainloop()
 
     # GUI closed — wait briefly for acquisition to finish

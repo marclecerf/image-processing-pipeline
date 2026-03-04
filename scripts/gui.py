@@ -583,7 +583,6 @@ class AnalysisGUI(tk.Frame):
     # ------------------------------------------------------------------
 
     def _display_image(self, img: np.ndarray, label: str):
-        print("Displaying:", label)
         self._ax.clear()
         self._ax.set_facecolor(_BG)
         self._ax.set_visible(True)
