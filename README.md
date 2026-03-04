@@ -15,7 +15,7 @@ source .venv/bin/activate   # macOS/Linux
 # Install
 pip install -e ".[dev]"
 
-# Run the demo (~10 seconds)
+# Run the command-line demo (~10 seconds)
 python scripts/demo.py
 
 # Run tests
@@ -36,6 +36,13 @@ python scripts/demo.py --section throughput
 
 # Keep data after demo (inspect the SQLite DB and .npy files)
 python scripts/demo.py --data-dir ./demo_data
+
+# "Interactive" demo with 5-min long job list,
+# 1-minute lifecycle policy, and simple
+# GUI wrapping the Analysis API.
+# (By default, data in ./data/demo_long)
+python scripts/demo_long.py
+
 ```
 
 ## Job Files

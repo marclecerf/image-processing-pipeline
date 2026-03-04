@@ -1,0 +1,606 @@
+# 50 sequential jobs, 2 cameras, 10 seconds each
+# cam0: 1 fps  → 10 frames/job  (label: slow)
+# cam1: 2 fps  → 20 frames/job  (label: fast)
+# Camera claiming is all-or-nothing, so jobs run one at a time.
+# Total runtime: ~50 × 10 s = ~500 s
+
+job0:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job1:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job2:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job3:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job4:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job5:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job6:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job7:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job8:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job9:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job10:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job11:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job12:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job13:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job14:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job15:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job16:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job17:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job18:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job19:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job20:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job21:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job22:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job23:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job24:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job25:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job26:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job27:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job28:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job29:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job30:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job31:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job32:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job33:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job34:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job35:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job36:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job37:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job38:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job39:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job40:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job41:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job42:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job43:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job44:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job45:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job46:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job47:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job48:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
+job49:
+  cam0:
+    exposure_ms: 50
+    rate_fps: 1
+    num_frames: 10
+    label: 'slow'
+  cam1:
+    exposure_ms: 20
+    rate_fps: 2
+    num_frames: 20
+    label: 'fast'
+
