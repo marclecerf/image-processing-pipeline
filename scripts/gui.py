@@ -20,6 +20,7 @@ from tkinter import filedialog, messagebox
 from typing import Optional
 
 import numpy as np
+from PIL import Image, ImageTk
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -36,6 +37,23 @@ from pipeline.analysis import (
     JobNotFoundError,
     LabelNotFoundError,
 )
+
+# ---------------------------------------------------------------------------
+# Brand palette  (derived from logiqal-logo.png)
+# ---------------------------------------------------------------------------
+_BG        = "#1B130E"   # main window / panel background
+_BG_MID    = "#241913"   # sidebar / toolbar background
+_BG_WIDGET = "#2E2018"   # listbox / entry / text widget fill
+_ACCENT    = "#C8211E"   # logo red
+_ACCENT_HO = "#A01A17"   # hover / pressed red
+_TEXT      = "#F0EAE5"   # primary text (warm off-white)
+_TEXT_DIM  = "#8A7060"   # secondary / timestamp text
+_SEL_BG    = "#C8211E"   # listbox selection background
+_SEL_FG    = "#FFFFFF"   # listbox selection foreground
+_BORDER    = "#3D2A1A"   # subtle separator
+
+_LOGO_PATH = Path(__file__).parent / "logiqal-logo.png"
+_LOGO_H    = 44          # toolbar logo height in pixels
 
 
 # ---------------------------------------------------------------------------
@@ -71,6 +89,16 @@ def _db_get_image_meta(db_path: Path, job_id: str, iteration: int, label: str) -
     return dict(row) if row else None
 
 
+def _load_logo(height: int = _LOGO_H) -> Optional[ImageTk.PhotoImage]:
+    """Load and scale the logo PNG. Returns None if the file is missing."""
+    if not _LOGO_PATH.exists():
+        return None
+    img = Image.open(_LOGO_PATH).convert("RGBA")
+    aspect = img.width / img.height
+    img = img.resize((int(height * aspect), height), Image.Resampling.LANCZOS)
+    return ImageTk.PhotoImage(img)
+
+
 # ---------------------------------------------------------------------------
 # Main application
 # ---------------------------------------------------------------------------
@@ -79,9 +107,10 @@ class AnalysisGUI(tk.Frame):
     REFRESH_MS = 3000
 
     def __init__(self, master: tk.Tk, data_dir: Optional[Path] = None):
-        super().__init__(master)
+        super().__init__(master, bg=_BG)
         self.master = master
-        self.master.title("Image Pipeline — Analysis Viewer")
+        self.master.title("Logiqal — Image Pipeline Viewer")
+        self.master.configure(bg=_BG)
         self.pack(fill="both", expand=True)
 
         self._db_path: Optional[Path] = None
@@ -93,6 +122,7 @@ class AnalysisGUI(tk.Frame):
         self._selected_label: Optional[str] = None
 
         self._after_id: Optional[str] = None
+        self._logo_image: Optional[ImageTk.PhotoImage] = None  # keep reference
 
         self._build_ui()
 
@@ -110,119 +140,211 @@ class AnalysisGUI(tk.Frame):
     # ------------------------------------------------------------------
 
     def _build_ui(self):
+        self._build_header()
         self._build_toolbar()
 
-        paned = tk.PanedWindow(
-            self, orient="horizontal", sashwidth=6, sashrelief="groove"
-        )
-        paned.pack(fill="both", expand=True, padx=4, pady=(0, 4))
+        # Thin red accent separator below toolbar
+        tk.Frame(self, bg=_ACCENT, height=2).pack(fill="x", side="top")
 
-        left = tk.Frame(paned, width=230)
-        paned.add(left, minsize=180)
+        paned = tk.PanedWindow(
+            self, orient="horizontal",
+            sashwidth=5, sashrelief="flat",
+            bg=_BORDER,
+        )
+        paned.pack(fill="both", expand=True)
+
+        left = tk.Frame(paned, width=240, bg=_BG_MID)
+        paned.add(left, minsize=190)
         self._build_left(left)
 
-        right = tk.Frame(paned)
-        paned.add(right, minsize=400)
+        right = tk.Frame(paned, bg=_BG)
+        paned.add(right, minsize=420)
         self._build_right(right)
 
         self._status_var = tk.StringVar(value="Not connected — use toolbar to connect.")
         tk.Label(
-            self, textvariable=self._status_var, bd=1, relief="sunken",
-            anchor="w", font=("TkDefaultFont", 9),
-        ).pack(fill="x", side="bottom", padx=0, pady=0)
+            self, textvariable=self._status_var,
+            bg=_BG_MID, fg=_TEXT_DIM,
+            anchor="w", font=("Courier", 9), padx=8, pady=3,
+        ).pack(fill="x", side="bottom")
+
+        # Thin red line above status bar
+        tk.Frame(self, bg=_BORDER, height=1).pack(fill="x", side="bottom")
+
+    def _build_header(self):
+        """Logo strip at the very top."""
+        hdr = tk.Frame(self, bg="#FFFFFF", pady=6, padx=10)
+        hdr.pack(fill="x", side="top")
+
+        self._logo_image = _load_logo(_LOGO_H)
+        if self._logo_image:
+            tk.Label(hdr, image=self._logo_image, bg="#FFFFFF", cursor="arrow").pack(side="left")
+        else:
+            tk.Label(
+                hdr, text="logiqal", bg="#FFFFFF", fg=_BG,
+                font=("Helvetica", 18, "bold"),
+            ).pack(side="left")
+
+        tk.Label(
+            hdr, text="Image Pipeline Viewer",
+            bg="#FFFFFF", fg=_TEXT_DIM,
+            font=("Helvetica", 11),
+        ).pack(side="left", padx=(16, 0))
 
     def _build_toolbar(self):
-        bar = tk.Frame(self, bd=1, relief="raised", padx=4, pady=4)
-        bar.pack(fill="x", side="top", pady=(0, 2))
+        """Path inputs and connect button."""
+        bar = tk.Frame(self, bg=_BG_MID, padx=8, pady=6)
+        bar.pack(fill="x", side="top")
 
-        tk.Label(bar, text="Storage root:").grid(row=0, column=0, sticky="e", padx=(0, 2))
+        def lbl(text):
+            return tk.Label(bar, text=text, bg=_BG_MID, fg=_TEXT_DIM,
+                            font=("TkDefaultFont", 9))
+
+        def entry(var, w=26):
+            return tk.Entry(
+                bar, textvariable=var, width=w,
+                bg=_BG_WIDGET, fg=_TEXT, insertbackground=_TEXT,
+                relief="flat", highlightthickness=1,
+                highlightbackground=_BORDER, highlightcolor=_ACCENT,
+            )
+
+        def browse_btn(text, cmd):
+            return tk.Button(
+                bar, text=text, command=cmd,
+                bg=_BG_WIDGET, fg=_TEXT, activebackground=_BG,
+                activeforeground=_TEXT, relief="flat",
+                padx=6, pady=2, cursor="hand2",
+            )
+
+        lbl("Storage root:").grid(row=0, column=0, sticky="e", padx=(0, 4))
         self._storage_var = tk.StringVar(value="data")
-        tk.Entry(bar, textvariable=self._storage_var, width=28).grid(row=0, column=1)
-        tk.Button(bar, text="Browse…", command=self._browse_storage).grid(row=0, column=2, padx=2)
+        entry(self._storage_var).grid(row=0, column=1, padx=(0, 2))
+        browse_btn("Browse…", self._browse_storage).grid(row=0, column=2, padx=(0, 12))
 
-        tk.Label(bar, text="DB:").grid(row=0, column=3, sticky="e", padx=(8, 2))
+        lbl("DB:").grid(row=0, column=3, sticky="e", padx=(0, 4))
         self._db_var = tk.StringVar()
-        tk.Entry(bar, textvariable=self._db_var, width=28).grid(row=0, column=4)
-        tk.Button(bar, text="Browse…", command=self._browse_db).grid(row=0, column=5, padx=2)
-        tk.Button(bar, text="Connect", command=self._connect, relief="raised").grid(row=0, column=6, padx=(6, 0))
+        entry(self._db_var).grid(row=0, column=4, padx=(0, 2))
+        browse_btn("Browse…", self._browse_db).grid(row=0, column=5, padx=(0, 12))
+
+        tk.Button(
+            bar, text="Connect", command=self._connect,
+            bg=_ACCENT, fg="#FFFFFF",
+            activebackground=_ACCENT_HO, activeforeground="#FFFFFF",
+            relief="flat", padx=14, pady=3,
+            font=("TkDefaultFont", 9, "bold"), cursor="hand2",
+        ).grid(row=0, column=6)
+
+    def _section_label(self, parent: tk.Frame, text: str):
+        tk.Label(
+            parent, text=text.upper(),
+            bg=_BG_MID, fg=_ACCENT,
+            font=("TkDefaultFont", 8, "bold"),
+            padx=8, pady=6,
+        ).pack(anchor="w")
 
     def _build_left(self, parent: tk.Frame):
+        def listbox(frame, height):
+            lb = tk.Listbox(
+                frame, height=height, exportselection=False,
+                bg=_BG_WIDGET, fg=_TEXT,
+                selectbackground=_SEL_BG, selectforeground=_SEL_FG,
+                activestyle="none",
+                relief="flat", highlightthickness=1,
+                highlightbackground=_BORDER, highlightcolor=_ACCENT,
+                font=("Courier", 9),
+            )
+            sb = tk.Scrollbar(frame, orient="vertical", command=lb.yview,
+                              bg=_BG_MID, troughcolor=_BG_WIDGET,
+                              activebackground=_ACCENT)
+            lb.config(yscrollcommand=sb.set)
+            lb.pack(side="left", fill="both", expand=True)
+            sb.pack(side="right", fill="y")
+            return lb
+
         # --- Jobs ---
-        tk.Label(parent, text="Jobs", font=("TkDefaultFont", 10, "bold")).pack(
-            anchor="w", padx=6, pady=(6, 0)
-        )
-        jf = tk.Frame(parent)
-        jf.pack(fill="both", expand=False, padx=6, pady=2)
-        self._job_lb = tk.Listbox(jf, height=5, exportselection=False)
-        self._job_lb.pack(side="left", fill="both", expand=True)
-        sb = tk.Scrollbar(jf, orient="vertical", command=self._job_lb.yview)
-        sb.pack(side="right", fill="y")
-        self._job_lb.config(yscrollcommand=sb.set)
+        self._section_label(parent, "Jobs")
+        jf = tk.Frame(parent, bg=_BG_MID, padx=8, pady=2)
+        jf.pack(fill="both", expand=False)
+        self._job_lb = listbox(jf, 5)
         self._job_lb.bind("<<ListboxSelect>>", self._on_job_select)
 
         # --- Summary ---
-        tk.Label(parent, text="Summary", font=("TkDefaultFont", 9, "bold")).pack(
-            anchor="w", padx=6, pady=(6, 0)
-        )
+        self._section_label(parent, "Summary")
         self._summary_txt = tk.Text(
-            parent, height=6, state="disabled", wrap="none",
-            font=("Courier", 9), bg="#f5f5f5",
+            parent, height=7, state="disabled", wrap="none",
+            font=("Courier", 9),
+            bg="#000000", fg=_TEXT,
+            insertbackground=_TEXT,
+            relief="flat", padx=8, pady=4,
+            highlightthickness=1,
+            highlightbackground=_BORDER,
         )
-        self._summary_txt.pack(fill="x", padx=6, pady=2)
+        self._summary_txt.pack(fill="x", padx=8, pady=(0, 4))
 
         # --- Iterations ---
-        tk.Label(parent, text="Iterations", font=("TkDefaultFont", 10, "bold")).pack(
-            anchor="w", padx=6, pady=(6, 0)
-        )
-        itf = tk.Frame(parent)
-        itf.pack(fill="both", expand=True, padx=6, pady=2)
-        self._iter_lb = tk.Listbox(itf, height=6, exportselection=False)
-        self._iter_lb.pack(side="left", fill="both", expand=True)
-        sb2 = tk.Scrollbar(itf, orient="vertical", command=self._iter_lb.yview)
-        sb2.pack(side="right", fill="y")
-        self._iter_lb.config(yscrollcommand=sb2.set)
+        self._section_label(parent, "Iterations")
+        itf = tk.Frame(parent, bg=_BG_MID, padx=8, pady=2)
+        itf.pack(fill="both", expand=True)
+        self._iter_lb = listbox(itf, 6)
         self._iter_lb.bind("<<ListboxSelect>>", self._on_iteration_select)
 
         # --- Labels ---
-        tk.Label(parent, text="Labels", font=("TkDefaultFont", 10, "bold")).pack(
-            anchor="w", padx=6, pady=(6, 0)
-        )
-        lf = tk.Frame(parent)
-        lf.pack(fill="x", padx=6, pady=2)
-        self._label_lb = tk.Listbox(lf, height=4, exportselection=False)
-        self._label_lb.pack(side="left", fill="both", expand=True)
-        sb3 = tk.Scrollbar(lf, orient="vertical", command=self._label_lb.yview)
-        sb3.pack(side="right", fill="y")
-        self._label_lb.config(yscrollcommand=sb3.set)
+        self._section_label(parent, "Labels")
+        lf = tk.Frame(parent, bg=_BG_MID, padx=8, pady=2)
+        lf.pack(fill="x")
+        self._label_lb = listbox(lf, 4)
         self._label_lb.bind("<<ListboxSelect>>", self._on_label_select)
 
         # --- Refresh controls ---
-        bf = tk.Frame(parent)
-        bf.pack(fill="x", padx=6, pady=6)
-        tk.Button(bf, text="Refresh Now", command=self._refresh).pack(side="left")
+        bf = tk.Frame(parent, bg=_BG_MID, padx=8, pady=8)
+        bf.pack(fill="x")
+        tk.Button(
+            bf, text="↺  Refresh Now", command=self._refresh,
+            bg=_ACCENT, fg="#FFFFFF",
+            activebackground=_ACCENT_HO, activeforeground="#FFFFFF",
+            relief="flat", padx=10, pady=3,
+            font=("TkDefaultFont", 9, "bold"), cursor="hand2",
+        ).pack(side="left")
         self._refresh_time_var = tk.StringVar(value="")
-        tk.Label(bf, textvariable=self._refresh_time_var, font=("TkDefaultFont", 8)).pack(
-            side="right"
-        )
+        tk.Label(
+            bf, textvariable=self._refresh_time_var,
+            bg=_BG_MID, fg=_TEXT_DIM,
+            font=("TkDefaultFont", 8),
+        ).pack(side="right")
 
     def _build_right(self, parent: tk.Frame):
-        # Image display via matplotlib
+        # matplotlib image panel
         self._fig = Figure(dpi=100)
+        self._fig.patch.set_facecolor(_BG)
         self._ax = self._fig.add_subplot(111)
+        self._ax.set_facecolor(_BG)
         self._ax.set_visible(False)
-        self._fig.patch.set_facecolor("#2b2b2b")
 
         self._canvas = FigureCanvasTkAgg(self._fig, master=parent)
+        self._canvas.get_tk_widget().configure(bg=_BG, highlightthickness=0)
         self._canvas.get_tk_widget().pack(fill="both", expand=True)
 
-        # Metadata text
-        meta_frame = tk.LabelFrame(parent, text="Metadata", font=("TkDefaultFont", 9, "bold"))
-        meta_frame.pack(fill="x", padx=4, pady=(2, 4))
+        # Thin separator
+        tk.Frame(parent, bg=_BORDER, height=1).pack(fill="x")
+
+        # Metadata panel
+        meta_hdr = tk.Frame(parent, bg=_BG_MID, pady=3)
+        meta_hdr.pack(fill="x")
+        tk.Label(
+            meta_hdr, text="METADATA",
+            bg=_BG_MID, fg=_ACCENT,
+            font=("TkDefaultFont", 8, "bold"), padx=8,
+        ).pack(side="left")
+
         self._meta_txt = tk.Text(
-            meta_frame, height=9, state="disabled",
-            font=("Courier", 9), bg="#f5f5f5", wrap="none",
+            parent, height=9, state="disabled",
+            font=("Courier", 9),
+            bg="#000000", fg=_TEXT,
+            insertbackground=_TEXT,
+            relief="flat", padx=8, pady=4, wrap="none",
+            highlightthickness=0,
         )
-        self._meta_txt.pack(fill="x", padx=2, pady=2)
+        self._meta_txt.pack(fill="x")
 
     # ------------------------------------------------------------------
     # Toolbar actions
@@ -309,7 +431,6 @@ class AnalysisGUI(tk.Frame):
 
         job_ids = [j["job_id"] for j in jobs]
 
-        # Update listbox without losing selection
         prev = self._selected_job
         self._job_lb.delete(0, "end")
         for jid in job_ids:
@@ -319,7 +440,6 @@ class AnalysisGUI(tk.Frame):
             idx = job_ids.index(prev)
             self._job_lb.selection_set(idx)
             self._job_lb.see(idx)
-            # Also silently refresh iteration list
             self._refresh_iterations_silent()
         elif job_ids and self._selected_job is None:
             self._job_lb.selection_set(0)
@@ -338,7 +458,6 @@ class AnalysisGUI(tk.Frame):
             return
 
         iter_strs = [str(i) for i in iterations]
-        # Rebuild list only if it changed (avoids flicker)
         current = list(self._iter_lb.get(0, "end"))
         if current == iter_strs:
             return
@@ -354,12 +473,13 @@ class AnalysisGUI(tk.Frame):
             self._iter_lb.see(idx)
 
     def _load_job(self, job_id: str):
-        if self._db_path is None:
+        if self._db_path is None or self._storage_root is None:
             return
+        storage_root = self._storage_root
         try:
             self._analysis = Analysis(
                 job_id,
-                storage_root=Path(self._storage_root) / "images",
+                storage_root=storage_root / "images",
                 db_path=self._db_path,
                 cache_size_mb=200,
             )
@@ -462,6 +582,7 @@ class AnalysisGUI(tk.Frame):
     def _display_image(self, img: np.ndarray, label: str):
         print("Displaying:", label)
         self._ax.clear()
+        self._ax.set_facecolor(_BG)
         self._ax.set_visible(True)
         display = img.squeeze()
         if display.ndim == 2:
@@ -471,7 +592,7 @@ class AnalysisGUI(tk.Frame):
             self._ax.imshow(display, interpolation="nearest")
         self._ax.set_title(
             f"{self._selected_job} · iter {self._selected_iteration} · {label}",
-            color="white", fontsize=9,
+            color=_ACCENT, fontsize=9, fontweight="bold",
         )
         self._ax.axis("off")
         self._fig.tight_layout(pad=0.5)
@@ -479,6 +600,7 @@ class AnalysisGUI(tk.Frame):
 
     def _clear_image(self):
         self._ax.clear()
+        self._ax.set_facecolor(_BG)
         self._ax.set_visible(False)
         self._canvas.draw_idle()
 
@@ -493,7 +615,7 @@ class AnalysisGUI(tk.Frame):
             f"mean:      {float(img.mean()):.2f}",
             f"std:       {float(img.std()):.2f}",
         ]
-        if self._db_path:
+        if self._db_path and self._selected_job is not None and self._selected_iteration is not None:
             try:
                 row = _db_get_image_meta(
                     self._db_path, self._selected_job,
@@ -561,8 +683,9 @@ def main():
     args = parser.parse_args()
 
     root = tk.Tk()
-    root.geometry("1100x750")
+    root.geometry("1100x780")
     root.minsize(700, 500)
+    root.configure(bg=_BG)
     AnalysisGUI(root, data_dir=args.data_dir)
     root.mainloop()
 
