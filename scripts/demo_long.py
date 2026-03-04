@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import shutil
 import sys
 import threading
 import tkinter as tk
@@ -79,6 +80,15 @@ def main() -> None:
     args = parser.parse_args()
 
     data_dir: Path = args.data_dir
+
+    if data_dir.exists():
+        answer = input(f"Clear existing data directory '{data_dir}'? [y/N] ").strip().lower()
+        if answer == "y":
+            shutil.rmtree(data_dir)
+            logger.info("Cleared %s", data_dir.resolve())
+        else:
+            logger.info("Keeping existing data directory.")
+
     data_dir.mkdir(parents=True, exist_ok=True)
     storage_root = data_dir / "images"
     db_path = data_dir / "metadata.db"
