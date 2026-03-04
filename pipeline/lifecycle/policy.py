@@ -92,6 +92,7 @@ class LifecyclePolicy:
                     self._cold.store(rec.storage_path, data)
                     db.update_backend(rec.job_id, rec.iteration, rec.label, self._cold.backend_name())
                     self._primary.delete(rec.storage_path)
+                    db.mark_offloaded(rec.job_id, rec.iteration, rec.label)
                     offloaded += 1
                     logger.debug(
                         "Offloaded %s/%d/%s to %s",

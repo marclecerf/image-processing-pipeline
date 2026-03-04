@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS images (
     backend_name  TEXT    NOT NULL DEFAULT 'local',
     is_deleted    INTEGER NOT NULL DEFAULT 0,
     deleted_at    REAL,
+    is_offloaded  INTEGER NOT NULL DEFAULT 0,
+    offloaded_at  REAL,
     UNIQUE (job_id, iteration, label),
     FOREIGN KEY (job_id) REFERENCES jobs (job_id)
 );
@@ -88,6 +90,8 @@ class ImageRecord:
     roi: Optional[list] = None
     is_deleted: bool = False
     deleted_at: Optional[float] = None
+    is_offloaded: bool = False
+    offloaded_at: Optional[float] = None
     record_id: Optional[int] = None
 
 
@@ -198,6 +202,16 @@ class MetadataDB:
         )
         self._conn.commit()
 
+    def mark_offloaded(self, job_id: str, iteration: int, label: str) -> None:
+        self._conn.execute(
+            """
+            UPDATE images SET is_offloaded = 1, offloaded_at = ?
+            WHERE job_id = ? AND iteration = ? AND label = ?
+            """,
+            (time.time(), job_id, iteration, label),
+        )
+        self._conn.commit()
+
     def update_backend(self, job_id: str, iteration: int, label: str, backend_name: str) -> None:
         """Update the backend_name for an image (used when offloading to cold storage)."""
         self._conn.execute(
@@ -249,12 +263,13 @@ class MetadataDB:
         }
 
     def find_expired(self, older_than_seconds: float) -> list[ImageRecord]:
-        """Return non-deleted images with timestamp older than *older_than_seconds* ago."""
+        """Return images eligible for lifecycle action: not deleted, not offloaded,
+        and with a timestamp older than *older_than_seconds* ago."""
         cutoff_ns = int((time.time() - older_than_seconds) * 1e9)
         rows = self._conn.execute(
             """
             SELECT * FROM images
-            WHERE is_deleted = 0 AND timestamp_ns < ?
+            WHERE is_deleted = 0 AND is_offloaded = 0 AND timestamp_ns < ?
             ORDER BY timestamp_ns ASC
             """,
             (cutoff_ns,),
@@ -300,4 +315,6 @@ def _row_to_record(row: sqlite3.Row) -> ImageRecord:
         backend_name=row["backend_name"],
         is_deleted=bool(row["is_deleted"]),
         deleted_at=row["deleted_at"],
+        is_offloaded=bool(row["is_offloaded"]),
+        offloaded_at=row["offloaded_at"],
     )
