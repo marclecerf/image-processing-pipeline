@@ -43,8 +43,8 @@ logging.basicConfig(
 logger = logging.getLogger("run_demo")
 
 _YAML = Path(__file__).parent.parent / "jobs" / "demo_long.yaml"
-_RETENTION_MINUTES = 1
-_LIFECYCLE_INTERVAL_S = 60
+_RETENTION_MINUTES = 0.5
+_LIFECYCLE_INTERVAL_S = 30
 
 
 # ---------------------------------------------------------------------------
